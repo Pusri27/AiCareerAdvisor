@@ -5,8 +5,8 @@ export default function Card({
     ...props
 }) {
     const baseClasses = variant === 'interactive'
-        ? 'clean-card-interactive'
-        : 'clean-card';
+        ? 'card-interactive'
+        : 'card';
 
     return (
         <div

@@ -32,23 +32,55 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[var(--color-bg-secondary)]">
-            <Link to="/" className="flex items-center gap-2 mb-8 hover:opacity-80 transition-opacity">
-                <div className="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center">
-                    <Target className="w-5 h-5 text-white" />
+        <div className="min-h-screen flex bg-[var(--color-bg-primary)]">
+            {/* Left Side - Branding */}
+            <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden"
+                style={{ backgroundColor: 'var(--color-primary)' }}>
+                <div className="absolute inset-0 opacity-10">
+                    <div className="absolute top-20 left-20 w-96 h-96 rounded-full"
+                        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', filter: 'blur(60px)' }}>
+                    </div>
+                    <div className="absolute bottom-20 right-20 w-80 h-80 rounded-full"
+                        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', filter: 'blur(60px)' }}>
+                    </div>
                 </div>
-                <span className="heading-4 text-gradient">CareerAI</span>
-            </Link>
 
-            <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-[400px]"
-            >
-                <div className="clean-card p-8 bg-[var(--color-bg-primary)] border-[var(--color-border-primary)] shadow-sm">
-                    <div className="text-center mb-8">
-                        <h1 className="heading-3 mb-2">Welcome Back</h1>
-                        <p className="body-small text-[var(--color-text-secondary)]">
+                <div className="relative z-10 flex flex-col justify-center px-16 text-white">
+                    <Link to="/" className="flex items-center gap-3 mb-12">
+                        <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <Target className="w-7 h-7 text-white" />
+                        </div>
+                        <span className="heading-3 text-white">CareerAI</span>
+                    </Link>
+
+                    <h1 className="heading-1 mb-6 text-white">
+                        Welcome Back
+                    </h1>
+                    <p className="body-large text-white/90 max-w-md">
+                        Continue your journey to career success. Sign in to access your personalized career insights and recommendations.
+                    </p>
+                </div>
+            </div>
+
+            {/* Right Side - Form */}
+            <div className="flex-1 flex items-center justify-center p-8">
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="w-full max-w-md"
+                >
+                    {/* Mobile Logo */}
+                    <Link to="/" className="flex lg:hidden items-center gap-3 mb-8 justify-center">
+                        <div className="w-10 h-10 rounded-lg flex items-center justify-center"
+                            style={{ backgroundColor: 'var(--color-primary)' }}>
+                            <Target className="w-6 h-6 text-white" />
+                        </div>
+                        <span className="heading-4 text-gradient">CareerAI</span>
+                    </Link>
+
+                    <div className="mb-8">
+                        <h2 className="heading-2 mb-3">Sign In</h2>
+                        <p className="body">
                             Enter your credentials to access your account
                         </p>
                     </div>
@@ -57,14 +89,21 @@ export default function Login() {
                         <motion.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="flex items-center gap-2 p-3 mb-6 rounded-md bg-[var(--color-error-light)] text-[var(--color-error)] text-sm"
+                            className="flex items-start gap-3 p-4 mb-6 rounded-lg"
+                            style={{
+                                backgroundColor: 'var(--color-error-light)',
+                                border: '1px solid var(--color-error)'
+                            }}
                         >
-                            <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                            <p>{error}</p>
+                            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5"
+                                style={{ color: 'var(--color-error)' }} />
+                            <p className="body-small" style={{ color: 'var(--color-error)' }}>
+                                {error}
+                            </p>
                         </motion.div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         <Input
                             label="Email Address"
                             type="email"
@@ -73,43 +112,52 @@ export default function Login() {
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             required
                             autoComplete="email"
+                            icon={Mail}
                         />
 
-                        <div className="space-y-1">
-                            <Input
-                                label="Password"
-                                type="password"
-                                placeholder="••••••••"
-                                value={formData.password}
-                                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                required
-                                autoComplete="current-password"
-                            />
-                        </div>
+                        <Input
+                            label="Password"
+                            type="password"
+                            placeholder="Enter your password"
+                            value={formData.password}
+                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                            required
+                            autoComplete="current-password"
+                            icon={Lock}
+                        />
 
-                        <Button
-                            type="submit"
-                            className="w-full justify-center"
-                            loading={loading}
-                        >
-                            Sign In
-                        </Button>
+                        <div className="pt-2">
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                loading={loading}
+                                size="lg"
+                                icon={ArrowRight}
+                                iconPosition="right"
+                            >
+                                Sign In
+                            </Button>
+                        </div>
                     </form>
 
-                    <div className="mt-6 text-center">
-                        <p className="body-small text-[var(--color-text-secondary)]">
+                    <div className="mt-8">
+                        <p className="body text-center">
                             Don't have an account?{' '}
-                            <Link to="/register" className="text-[var(--color-accent)] hover:underline font-medium">
-                                Sign up
+                            <Link to="/register" className="font-semibold"
+                                style={{ color: 'var(--color-primary)' }}>
+                                Create account
                             </Link>
                         </p>
                     </div>
-                </div>
 
-                <p className="text-center text-[var(--color-text-tertiary)] text-xs mt-8">
-                    By continuing, you agree to our Terms of Service and Privacy Policy.
-                </p>
-            </motion.div>
+                    <p className="text-center body-small mt-6" style={{ color: 'var(--color-text-tertiary)' }}>
+                        By continuing, you agree to our{' '}
+                        <a href="#" className="underline hover:no-underline">Terms of Service</a>
+                        {' '}and{' '}
+                        <a href="#" className="underline hover:no-underline">Privacy Policy</a>.
+                    </p>
+                </motion.div>
+            </div>
         </div>
     );
 }

@@ -14,12 +14,13 @@ export default function Input({
             )}
             <div className="relative">
                 {Icon && (
-                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)]">
-                        <Icon className="w-4 h-4" />
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)] pointer-events-none">
+                        <Icon className="w-5 h-5" />
                     </div>
                 )}
                 <input
-                    className={`clean-input ${Icon ? 'pl-10' : ''} ${error ? 'border-[var(--color-error)] focus:border-[var(--color-error)] focus:shadow-[0_0_0_3px_var(--color-error-light)]' : ''} ${className}`}
+                    className={`input ${error ? 'border-[var(--color-error)] focus:border-[var(--color-error)] focus:shadow-[0_0_0_3px_var(--color-error-light)]' : ''} ${className}`}
+                    style={Icon ? { paddingLeft: '3.5rem' } : {}}
                     {...props}
                 />
             </div>
@@ -46,7 +47,7 @@ export function Textarea({
                 </label>
             )}
             <textarea
-                className={`clean-input resize-none ${error ? 'border-[var(--color-error)]' : ''} ${className}`}
+                className={`input resize-none ${error ? 'border-[var(--color-error)]' : ''} ${className}`}
                 {...props}
             />
             {error && (
@@ -73,7 +74,7 @@ export function Select({
                 </label>
             )}
             <select
-                className={`clean-input ${error ? 'border-[var(--color-error)]' : ''} ${className}`}
+                className={`input ${error ? 'border-[var(--color-error)]' : ''} ${className}`}
                 {...props}
             >
                 {options.map((option, index) => (

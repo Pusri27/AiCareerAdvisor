@@ -55,7 +55,8 @@ export default function Navbar() {
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
                     <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[var(--color-accent)] to-purple-600 flex items-center justify-center shadow-lg">
+                        <div className="w-9 h-9 rounded-lg flex items-center justify-center"
+                            style={{ backgroundColor: 'var(--color-primary)' }}>
                             <Target className="w-5 h-5 text-white" />
                         </div>
                         <span className="heading-4 text-gradient hidden sm:block">
@@ -75,14 +76,15 @@ export default function Navbar() {
                                             key={item.path}
                                             to={item.path}
                                             className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isActive
-                                                    ? 'text-[var(--color-accent)]'
-                                                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
+                                                ? 'text-[var(--color-primary)]'
+                                                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
                                                 }`}
                                         >
                                             {isActive && (
                                                 <motion.div
                                                     layoutId="navbar-indicator"
-                                                    className="absolute inset-0 bg-[var(--color-accent-light)] rounded-lg"
+                                                    className="absolute inset-0 rounded-lg"
+                                                    style={{ backgroundColor: 'var(--color-primary-lighter)' }}
                                                     transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
                                                 />
                                             )}
@@ -105,8 +107,8 @@ export default function Navbar() {
                                             key={item.path}
                                             to={item.path}
                                             className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isActive
-                                                    ? 'text-[var(--color-accent)]'
-                                                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
+                                                ? 'text-[var(--color-accent)]'
+                                                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
                                                 }`}
                                         >
                                             {isActive && (
@@ -135,8 +137,8 @@ export default function Navbar() {
                                             key={item.path}
                                             to={item.path}
                                             className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isActive
-                                                    ? 'text-[var(--color-accent)]'
-                                                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
+                                                ? 'text-[var(--color-accent)]'
+                                                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
                                                 }`}
                                         >
                                             {isActive && (
@@ -160,7 +162,8 @@ export default function Navbar() {
                         {user ? (
                             <>
                                 <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
-                                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-purple-600 flex items-center justify-center">
+                                    <div className="w-6 h-6 rounded-full flex items-center justify-center"
+                                        style={{ backgroundColor: 'var(--color-primary)' }}>
                                         <User className="w-3.5 h-3.5 text-white" />
                                     </div>
                                     <span className="body-small font-medium text-[var(--color-text-primary)]">{user.name}</span>
@@ -226,8 +229,8 @@ export default function Navbar() {
                                             to={item.path}
                                             onClick={() => setMobileMenuOpen(false)}
                                             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${isActive
-                                                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                                                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
+                                                ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
+                                                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
                                                 }`}
                                         >
                                             <item.icon className="w-5 h-5" />
@@ -250,8 +253,8 @@ export default function Navbar() {
                                             to={item.path}
                                             onClick={() => setMobileMenuOpen(false)}
                                             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${isActive
-                                                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                                                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
+                                                ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
+                                                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
                                                 }`}
                                         >
                                             <item.icon className="w-5 h-5" />
@@ -274,8 +277,8 @@ export default function Navbar() {
                                             to={item.path}
                                             onClick={() => setMobileMenuOpen(false)}
                                             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${isActive
-                                                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                                                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
+                                                ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
+                                                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
                                                 }`}
                                         >
                                             <item.icon className="w-5 h-5" />

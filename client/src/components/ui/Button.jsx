@@ -1,6 +1,6 @@
 export default function Button({
     children,
-    variant = 'primary', // 'primary' | 'secondary' | 'ghost'
+    variant = 'primary', // 'primary' | 'secondary' | 'outline' | 'ghost'
     size = 'md', // 'sm' | 'md' | 'lg'
     icon: Icon,
     iconPosition = 'left',
@@ -12,17 +12,18 @@ export default function Button({
     const variantClasses = {
         primary: 'btn-primary',
         secondary: 'btn-secondary',
+        outline: 'btn-outline',
         ghost: 'btn-ghost'
     };
 
     const sizeClasses = {
-        sm: 'text-sm py-2 px-3',
-        md: 'text-sm py-2.5 px-5',
-        lg: 'text-base py-3 px-6'
+        sm: 'btn-small',
+        md: '',
+        lg: 'btn-large'
     };
 
-    const baseClass = variantClasses[variant] || variantClasses.primary;
-    const sizeClass = sizeClasses[size] || sizeClasses.md;
+    const baseClass = `btn ${variantClasses[variant] || variantClasses.primary}`;
+    const sizeClass = sizeClasses[size] || '';
 
     return (
         <button
@@ -30,9 +31,9 @@ export default function Button({
             disabled={disabled || loading}
             {...props}
         >
-            {Icon && iconPosition === 'left' && <Icon className="w-4 h-4" />}
+            {Icon && iconPosition === 'left' && <Icon className="w-5 h-5" />}
             {loading ? 'Loading...' : children}
-            {Icon && iconPosition === 'right' && <Icon className="w-4 h-4" />}
+            {Icon && iconPosition === 'right' && <Icon className="w-5 h-5" />}
         </button>
     );
 }
