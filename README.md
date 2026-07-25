@@ -1,313 +1,169 @@
 # 🎯 AI Career Advisor
 
-> Full-stack web application with AI-powered career guidance and intelligent skill tracking
+> **Full-Stack Multi-Agent AI Career Guidance & Interactive Skill Development Platform**
 
-[![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-6+-brightgreen.svg)](https://www.mongodb.com/)
+[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-green.svg)](https://nodejs.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-brightgreen.svg)](https://www.mongodb.com/atlas)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+---
 
 ## 🌟 Overview
 
-AI Career Advisor is a comprehensive career development platform that leverages artificial intelligence to provide personalized career guidance, skill tracking, and job recommendations. Built with modern web technologies and integrated with GPT-4 and Claude AI models for intelligent insights.
+**AI Career Advisor** is an intelligent, multi-agent career development platform designed to empower professionals and software developers in planning their career trajectory, identifying skill gaps, tracking job applications, and receiving real-time AI career coaching.
 
-**Live Demo:** [Coming Soon]
+Built with a modern **React (Vite)** frontend, an **Express.js** backend, **MongoDB Atlas** cloud storage, and **OpenRouter AI Multi-Agent Orchestration**, this platform offers live HMR, complete Docker containerization, and instant demo data seeding for presentations.
+
+---
 
 ## ✨ Key Features
 
-### 🤖 AI-Powered Intelligence
-- **Dual Model Architecture** - GPT-4 Turbo for complex analysis, Claude 3.5 for fast responses
-- **Career Analysis** - Personalized career path recommendations based on skills and goals
-- **Skill Gap Analysis** - Identify areas for improvement with AI insights
-- **Job Matching** - Intelligent job recommendations aligned with your profile
-- **Learning Paths** - AI-curated course recommendations from Udemy, Coursera, YouTube, and more
+### 🤖 Multi-Agent AI System
+- **Career Advisor Agent**: Provides tailored career progression paths and industry transition strategies.
+- **Skill Analyzer Agent**: Identifies skill gaps and calculates personalized Career Readiness Scores (0–100%).
+- **Job Matcher Agent**: Integrates with real-time job APIs (Arbeitnow 100% Free API) to match relevant open roles.
+- **Learning Advisor Agent**: Recommends curated learning roadmaps and course suggestions.
+- **Interactive AI Chat**: Real-time conversational AI coach powered by OpenRouter LLM models.
 
-### 📊 Skill & Progress Tracking
-- **Visual Progress Charts** - Interactive skill progression visualization with Recharts
-- **Real-time Synchronization** - Auto-refresh across all pages without manual reload
-- **Historical Data** - Track skill improvements over time
-- **Color-coded Proficiency** - Red/Yellow/Blue/Green indicators for skill levels
-- **Goal Management** - Set SMART goals with deadline warnings and progress tracking
+### 📊 Progress & Skill Tracking
+- **Interactive Skill Dashboard**: Dynamic proficiency charts rendered with Recharts.
+- **Historical Growth Analytics**: 30-day skill progress tracking and history timeline.
+- **Goal Management**: SMART goal setting with milestones, deadline alerts, and progress bars.
 
 ### 💼 Job Application Management
-- **Application Tracking** - Comprehensive status tracking (Saved, Applied, Interview, Offer, etc.)
-- **Dashboard Widgets** - Quick insights on applications and progress
-- **Statistics Overview** - Total applications, interviews, and offers at a glance
+- **Kanban & Status Tracker**: Manage job statuses (`Saved`, `Applied`, `Interview`, `Offer`, `Rejected`, `Accepted`).
+- **Interview & Reminder Log**: Track phone/technical interviews, recruiter contact info, and salary offers.
 
-### 🎨 Modern User Experience
-- **Smooth Animations** - Framer Motion for delightful interactions
-- **Loading Skeletons** - Professional loading states
-- **Toast Notifications** - Real-time feedback for all actions
-- **Empty States** - Helpful guidance with clear CTAs
-- **Form Validation** - Comprehensive input validation with error messages
-- **PDF Export** - Generate professional progress reports with charts
+### 🐳 Full Docker & Dev Hot Reload
+- **Containerized Architecture**: Single command setup for Frontend (Nginx/Vite), Backend (Express), and Database.
+- **Live Development Hot Reload**: Bind mounts with `CHOKIDAR` polling for instantaneous HMR on macOS/Linux/Windows.
 
-### 🔄 Advanced Features
-- **Auto-Refresh System** - Cross-page data synchronization using Context API
-- **Auto-Save** - Instant persistence of all changes
-- **Responsive Design** - Optimized for desktop, tablet, and mobile
-- **Dark Mode Ready** - CSS variables for easy theming
+---
 
 ## 🛠️ Tech Stack
 
-### Frontend
-- **React 18** - Modern React with Hooks and Context API
-- **React Router** - Client-side routing
-- **Framer Motion** - Smooth animations and transitions
-- **Recharts** - Interactive data visualization
-- **jsPDF** - PDF generation
-- **html2canvas** - Chart capture for PDFs
-- **React Hot Toast** - Toast notifications
-- **Lucide React** - Beautiful icon library
-- **Date-fns** - Date manipulation
+| Domain | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, Vite, React Router 7, Framer Motion, Recharts, Lucide Icons, Tailwind CSS |
+| **Backend** | Node.js 20, Express.js, Mongoose ODM, JWT Authentication, Bcrypt |
+| **Database** | MongoDB Atlas Cloud Database |
+| **AI Integration** | OpenRouter API (`nvidia/nemotron-3-super-120b-a12b:free`, Gemini) |
+| **Job Market API** | Arbeitnow Free Job Board API (No API Key Required) |
+| **DevOps & Containers** | Docker, Docker Compose, Nginx |
 
-### Backend
-- **Node.js** - JavaScript runtime
-- **Express.js** - Web application framework
-- **MongoDB** - NoSQL database
-- **Mongoose** - MongoDB ODM
-- **JWT** - JSON Web Tokens for authentication
-- **Bcrypt** - Password hashing
+---
 
-### AI Integration
-- **OpenRouter API** - Unified AI model access
-- **GPT-4 Turbo** - Advanced reasoning and analysis
-- **Claude 3.5 Sonnet** - Fast, efficient responses
-- **Dual Model Strategy** - Cost optimization through smart model selection
+## ⚡ Quick Start with Docker (Recommended)
 
-## 🚀 Getting Started
+### 1. Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed & running.
 
-### Prerequisites
-- Node.js 18 or higher
-- MongoDB 6 or higher
-- OpenRouter API key ([Get one here](https://openrouter.ai/))
-
-### Installation
-
-1. **Clone the repository**
+### 2. Clone the Repository
 ```bash
-git clone https://github.com/Pusri27/ai-career-advisor.git
-cd ai-career-advisor
+git clone https://github.com/Pusri27/AiCareerAdvisor.git
+cd AiCareerAdvisor
 ```
 
-2. **Install server dependencies**
-```bash
-cd server
-npm install
-```
-
-3. **Install client dependencies**
-```bash
-cd ../client
-npm install
-```
-
-4. **Configure environment variables**
-
-Create `.env` in the `server` directory:
+### 3. Setup Environment Variables
+Configure `server/.env`:
 ```env
-MONGODB_URI=your_mongodb_connection_string
+PORT=5001
+MONGODB_URI=your_mongodb_atlas_connection_string
 JWT_SECRET=your_jwt_secret_key
 OPENROUTER_API_KEY=your_openrouter_api_key
-PORT=5001
+OPENROUTER_MODEL=nvidia/nemotron-3-super-120b-a12b:free
 ```
 
-Create `.env` in the `client` directory:
+Configure `client/.env`:
 ```env
-VITE_API_URL=http://localhost:5001
+VITE_API_URL=http://localhost:5001/api
 ```
 
-5. **Start MongoDB**
+### 4. Launch Containers
 ```bash
-# Make sure MongoDB is running
-mongod
+docker compose up --build -d
 ```
 
-6. **Run the application**
+#### 🌐 Access URLs:
+- **Frontend Application**: [http://localhost:3000](http://localhost:3000)
+- **Backend API Server**: [http://localhost:5001](http://localhost:5001)
 
-Terminal 1 - Start the server:
+---
+
+## 💻 Local Development (Without Docker)
+
+### 1. Install Dependencies
+```bash
+# Install root, server, and client dependencies
+npm run install:all
+```
+
+### 2. Seed Presentation Demo Account
+To quickly populate rich demo data (skills, goals, job applications, AI chat history) for presentation:
 ```bash
 cd server
-npm start
+node seed-presentation.js
 ```
 
-Terminal 2 - Start the client:
+### 3. Run Development Server
 ```bash
-cd client
 npm run dev
 ```
 
-7. **Open your browser**
-```
-http://localhost:5173
-```
+---
+
+## 📊 Presentation Account Credentials
+
+For live demos and testing, you can use the pre-configured presentation account:
+
+- 📧 **Email**: `shark@animal.com`
+- 🔑 **Password**: `Shark123`
+- 👤 **Role Profile**: Full-Stack Engineer → Lead AI Architect
+- 📈 **Pre-populated Data**: 8 Skills, Career Score 88/100, 4 Job Tracker entries (Interview & Offer stages), 3 Active Goals, and full AI Chat history.
+
+---
 
 ## 📁 Project Structure
 
 ```
-ai-career-advisor/
-├── client/                 # React frontend
+AiCareerAdvisor/
+├── client/                   # React Vite Frontend Application
 │   ├── src/
-│   │   ├── components/    # Reusable UI components
-│   │   ├── context/       # React Context providers
-│   │   ├── hooks/         # Custom React hooks
-│   │   ├── pages/         # Page components
-│   │   ├── services/      # API service layer
-│   │   └── utils/         # Utility functions
-│   └── package.json
+│   │   ├── components/      # UI components & Layouts
+│   │   ├── hooks/           # Custom React hooks (useAgent, useAuth)
+│   │   ├── pages/           # Pages (Dashboard, AIChat, Skills, Jobs)
+│   │   └── services/        # Axios API client
+│   ├── Dockerfile.dev       # Development Docker container
+│   ├── Dockerfile           # Production Nginx container
+│   └── nginx.conf           # Nginx reverse proxy configuration
 │
-├── server/                # Node.js backend
-│   ├── models/           # Mongoose schemas
-│   ├── routes/           # Express routes
-│   ├── services/         # Business logic & AI agents
-│   ├── middleware/       # Express middleware
-│   ├── utils/            # Utility functions
-│   └── package.json
+├── server/                  # Express.js Backend API
+│   ├── config/              # MongoDB connection setup
+│   ├── middleware/          # JWT auth & security rate-limiting
+│   ├── models/              # Mongoose database schemas
+│   ├── routes/              # Express API endpoints
+│   ├── services/            # OpenRouter AI & Arbeitnow Job Search services
+│   ├── seed-presentation.js # Presentation seed script
+│   └── Dockerfile.dev       # Development Docker container
 │
-└── README.md
+├── docker-compose.yml       # Docker Compose multi-service setup
+└── README.md                # Project documentation
 ```
 
-## 🏗️ Architecture Highlights
-
-### Frontend Architecture
-- **Component-based Design** - Modular, reusable React components
-- **Context API** - Global state management for auth and refresh
-- **Custom Hooks** - `useAgent`, `useAuth`, `useRefresh` for clean logic separation
-- **Service Layer** - Centralized API calls with error handling
-
-### Backend Architecture
-- **RESTful API** - Clean, predictable endpoints
-- **Middleware Pattern** - Authentication, error handling, validation
-- **Agent System** - Modular AI agents (Career Advisor, Job Matcher, Learning Advisor, Skill Analyzer)
-- **Orchestrator Pattern** - Coordinates multiple AI agents for complex tasks
-
-### AI Agent System
-```
-Orchestrator
-    ├── Career Advisor (Career path recommendations)
-    ├── Job Matcher (Job recommendations)
-    ├── Learning Advisor (Course suggestions)
-    └── Skill Analyzer (Skill gap analysis)
-```
-
-## 🎯 Core Features in Detail
-
-### 1. Skill Assessment
-- Add skills with custom proficiency levels (0-100%)
-- Quick-add popular skills
-- Visual proficiency indicators
-- Auto-save functionality
-
-### 2. Progress Tracking
-- Interactive skill progression charts
-- Historical data visualization
-- Filter by time range (7, 30, 90 days, all time)
-- Export progress reports as PDF
-
-### 3. Goal Management
-- Create SMART goals with deadlines
-- Track progress with milestones
-- Deadline warnings (urgent, due soon)
-- Visual progress bars
-
-### 4. Job Applications
-- Track application status
-- Manage interviews and contacts
-- Application statistics dashboard
-- Recent applications widget
-
-### 5. AI Chat Assistant
-- Context-aware conversations
-- Career guidance and advice
-- Skill recommendations
-- Learning path suggestions
-
-### 6. Learning Path
-- AI-generated personalized learning paths
-- Real course URLs from top platforms
-- Estimated timeframes
-- Learning priorities
-
-## 🔐 Security Features
-
-- JWT-based authentication
-- Password hashing with bcrypt
-- Protected API routes
-- Secure HTTP-only cookies
-- Environment variable configuration
-
-## 🎨 UI/UX Features
-
-- Modern, clean interface
-- Smooth page transitions
-- Loading skeletons for better perceived performance
-- Toast notifications for user feedback
-- Empty states with helpful CTAs
-- Form validation with clear error messages
-- Responsive design for all screen sizes
-
-## 📊 Data Models
-
-### User
-- Profile information (name, email, role, experience)
-- Skills with proficiency levels
-- Career goals and preferences
-
-### Goal
-- Title, target skill, target level
-- Starting level, current level
-- Deadline and milestones
-- Progress calculation
-
-### Application
-- Job details (title, company, location, salary)
-- Status tracking
-- Interview scheduling
-- Notes and contacts
-
-### Progress History
-- Skill progression over time
-- Historical snapshots
-- Analytics data
-
-## 🚧 Roadmap
-
-- [x] Core features (20/20 completed)
-- [x] Auto-refresh system
-- [x] Form validation
-- [x] PDF export
-- [ ] Drag & drop Kanban board
-- [ ] Application details modal
-- [ ] Search and filter functionality
-- [ ] Notifications system
-- [ ] Unit and integration tests
-- [ ] CI/CD pipeline
+---
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/Pusri27/ai-career-advisor/issues).
+Contributions, issues, and feature requests are welcome!  
+Feel free to open an issue or submit a pull request on GitHub.
+
+---
 
 ## 📝 License
 
-This project is [MIT](LICENSE) licensed.
-
-## 👤 Author
-
-**Pusri**
-- GitHub: [@Pusri27](https://github.com/Pusri27)
-- Repository: [ai-career-advisor](https://github.com/Pusri27/ai-career-advisor)
-
-## 🙏 Acknowledgments
-
-- [OpenRouter](https://openrouter.ai/) for AI API access
-- [React](https://reactjs.org/) for the amazing frontend framework
-- [MongoDB](https://www.mongodb.com/) for the database solution
-- [Framer Motion](https://www.framer.com/motion/) for smooth animations
-- [Recharts](https://recharts.org/) for data visualization
-
-## 📧 Contact
-
-For questions or feedback, please open an issue on GitHub.
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 

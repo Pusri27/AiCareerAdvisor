@@ -56,7 +56,7 @@ export const agentAPI = {
     getLearningPath: (skillGaps) => api.post('/agent/learning-path', { skillGaps }),
     getFullAnalysis: (profile) => api.post('/agent/full-analysis', { profile }),
     fullAnalysis: () => api.post('/agent/full-analysis'), // Alias for Dashboard
-    chat: (message, context) => api.post('/agent/chat', { message, context })
+    chat: (message, sessionId) => api.post('/agent/chat', { message, sessionId })
 };
 
 // Progress API

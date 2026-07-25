@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.local
+node_modules
+client/node_modules
+server/node_modules
+client/dist
+README.md
+DEPLOYMENT.md
+VERCEL_ENV_TEMPLATE.md

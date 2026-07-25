@@ -11,11 +11,11 @@ class OpenRouterService {
     }
 
     get chatModel() {
-        return process.env.OPENROUTER_MODEL_CHAT || 'xiaomi/mimo-v2-flash:free';
+        return process.env.OPENROUTER_MODEL_CHAT || process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3-super-120b-a12b:free';
     }
 
     get jsonModel() {
-        return process.env.OPENROUTER_MODEL_JSON || 'openai/gpt-3.5-turbo';
+        return process.env.OPENROUTER_MODEL_JSON || process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3-super-120b-a12b:free';
     }
 
     // Backward compatibility
@@ -143,7 +143,10 @@ class OpenRouterService {
                 }
             );
 
-            return response.data.choices[0].message.content;
+            const choice = response.data?.choices?.[0]?.message;
+            const content = choice?.content || choice?.reasoning || 'No content generated.';
+            console.log('OpenRouter Response Content Length:', content.length);
+            return content;
         } catch (error) {
             console.error('OpenRouter Chat Error:', error.response?.data || error.message);
             throw new Error('Failed to generate chat response');
