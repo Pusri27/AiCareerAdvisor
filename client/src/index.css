@@ -254,25 +254,43 @@ body {
 }
 
 .btn-primary {
-  background: var(--color-primary);
-  color: white;
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(135deg, var(--color-primary) 0%, #C25E3F 100%);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px 0 rgba(217, 119, 87, 0.35);
+  border: none;
+  font-weight: 600;
+  transition: all var(--transition-normal);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  background: linear-gradient(135deg, #E68565 0%, var(--color-primary) 100%);
+  box-shadow: 0 6px 20px 0 rgba(217, 119, 87, 0.5);
+  transform: translateY(-2px) scale(1.02);
+  color: #ffffff !important;
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: var(--shadow-sm);
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 8px 0 rgba(217, 119, 87, 0.3);
 }
 
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-get-started {
+  background: linear-gradient(135deg, #D97757 0%, #E8B86D 100%);
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px 0 rgba(217, 119, 87, 0.4);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.btn-get-started:hover:not(:disabled) {
+  background: linear-gradient(135deg, #E8B86D 0%, #D97757 100%);
+  box-shadow: 0 6px 24px 0 rgba(232, 184, 109, 0.6);
+  transform: translateY(-2px) scale(1.03);
 }
 
 .btn-secondary {

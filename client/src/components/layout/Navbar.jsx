@@ -188,7 +188,7 @@ export default function Navbar() {
                                 <Link to="/login" className="btn-ghost">
                                     Login
                                 </Link>
-                                <Link to="/register" className="btn-primary">
+                                <Link to="/register" className="btn-primary btn-get-started">
                                     Get Started
                                 </Link>
                             </div>
