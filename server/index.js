@@ -98,3 +98,5 @@ app.listen(PORT, () => {
 🔒 Security: Enabled (Helmet + Selective Rate Limiting)
   `);
 });
+
+export default app;

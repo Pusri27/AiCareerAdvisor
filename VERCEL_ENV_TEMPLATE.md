@@ -12,9 +12,9 @@ MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/career-advisor?r
 JWT_SECRET=your-super-secret-jwt-key-minimum-32-characters-long
 
 # OpenRouter API Configuration
-OPENROUTER_API_KEY=sk-or-v1-your-openrouter-api-key-here
-OPENROUTER_MODEL_CHAT=xiaomi/mimo-v2-flash:free
-OPENROUTER_MODEL_JSON=openai/gpt-3.5-turbo
+OPENROUTER_MODEL=nvidia/nemotron-3-super-120b-a12b:free
+OPENROUTER_MODEL_CHAT=nvidia/nemotron-3-super-120b-a12b:free
+OPENROUTER_MODEL_JSON=nvidia/nemotron-3-super-120b-a12b:free
 
 # Optional: Job Search API
 RAPIDAPI_KEY=your-rapidapi-key-for-jsearch
