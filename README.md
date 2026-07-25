@@ -1,127 +1,71 @@
-# 🎯 AI Career Advisor
+# 🎯 AI Career Advisor Agent
 
-> **Full-Stack Multi-Agent AI Career Guidance & Interactive Skill Development Platform**
+> **Full-Stack Multi-Agent AI Career Guidance & Skill Development Platform**
 
-[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-20+-green.svg)](https://nodejs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-brightgreen.svg)](https://www.mongodb.com/atlas)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express.js](https://img.shields.io/badge/Express.js-4.21-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 ---
 
 ## 🌟 Overview
 
-**AI Career Advisor** is an intelligent, multi-agent career development platform designed to empower professionals and software developers in planning their career trajectory, identifying skill gaps, tracking job applications, and receiving real-time AI career coaching.
+**AI Career Advisor** is an enterprise-ready, full-stack multi-agent AI platform built to help software engineers, IT professionals, and job seekers strategically plan their career growth, analyze skill gaps, discover real-time matching jobs, and receive 24/7 AI-driven career mentorship.
 
-Built with a modern **React (Vite)** frontend, an **Express.js** backend, **MongoDB Atlas** cloud storage, and **OpenRouter AI Multi-Agent Orchestration**, this platform offers live HMR, complete Docker containerization, and instant demo data seeding for presentations.
+Powered by **OpenRouter LLMs**, **React 18 (Vite)**, **Express.js**, and **MongoDB Atlas**, the platform features specialized AI agents, interactive analytical dashboards, job application status tracking, and automated presentation demo data seeding.
+
+---
+
+## 🤖 Multi-Agent AI System Architecture
+
+The core system delegates complex career management tasks to specialized AI agents:
+
+| Agent | Responsibility | Key Features |
+| :--- | :--- | :--- |
+| **🧠 Career Advisor Agent** | Career Pathing & Transitions | Analyzes current experience and targets future roles with structured 30/60/90-day action plans. |
+| **⚡ Skill Analyzer Agent** | Gap Analysis & Readiness Scoring | Computes a real-time **Career Readiness Score (0–100%)**, highlighting missing skills and competencies. |
+| **💼 Job Matcher Agent** | Real-time Job Matching | Connects with free job market APIs (Arbeitnow & JSearch) to find relevant job openings. |
+| **📚 Learning Advisor Agent** | Personal Development | Recommends targeted online courses, certifications, and project ideas to bridge skill gaps. |
+| **💬 Interactive AI Coach** | Conversational Mentorship | Live chat assistant backed by OpenRouter LLMs for interview prep, salary negotiation, and resume tips. |
 
 ---
 
 ## ✨ Key Features
 
-### 🤖 Multi-Agent AI System
-- **Career Advisor Agent**: Provides tailored career progression paths and industry transition strategies.
-- **Skill Analyzer Agent**: Identifies skill gaps and calculates personalized Career Readiness Scores (0–100%).
-- **Job Matcher Agent**: Integrates with real-time job APIs (Arbeitnow 100% Free API) to match relevant open roles.
-- **Learning Advisor Agent**: Recommends curated learning roadmaps and course suggestions.
-- **Interactive AI Chat**: Real-time conversational AI coach powered by OpenRouter LLM models.
-
-### 📊 Progress & Skill Tracking
-- **Interactive Skill Dashboard**: Dynamic proficiency charts rendered with Recharts.
-- **Historical Growth Analytics**: 30-day skill progress tracking and history timeline.
-- **Goal Management**: SMART goal setting with milestones, deadline alerts, and progress bars.
-
-### 💼 Job Application Management
-- **Kanban & Status Tracker**: Manage job statuses (`Saved`, `Applied`, `Interview`, `Offer`, `Rejected`, `Accepted`).
-- **Interview & Reminder Log**: Track phone/technical interviews, recruiter contact info, and salary offers.
-
-### 🐳 Full Docker & Dev Hot Reload
-- **Containerized Architecture**: Single command setup for Frontend (Nginx/Vite), Backend (Express), and Database.
-- **Live Development Hot Reload**: Bind mounts with `CHOKIDAR` polling for instantaneous HMR on macOS/Linux/Windows.
+- **📊 Dynamic Analytics Dashboard**: Visualizes career readiness, skill proficiency metrics, active goals, and job application velocity using **Recharts**.
+- **🎯 SMART Goal Tracker**: Set goals, assign target dates, track progress indicators, and break down milestones.
+- **💼 Job Application Kanban Board**: Manage end-to-end job pipelines through stages: `Saved`, `Applied`, `Interview`, `Offer`, `Rejected`, `Accepted`.
+- **🔍 Real-Time Job Discovery**: Search global job listings integrated directly with live job APIs (no key required).
+- **🚀 One-Click Presentation Seeding**: Instant database population script (`seed-presentation.js`) with realistic developer profiles and application history for effortless product demonstrations.
+- **🐳 Containerized & Cloud Ready**: Complete Docker Compose setup with bind-mount hot-reloading for local dev and optimized Vercel production deployment configs.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Domain | Technologies |
-| :--- | :--- |
-| **Frontend** | React 18, Vite, React Router 7, Framer Motion, Recharts, Lucide Icons, Tailwind CSS |
-| **Backend** | Node.js 20, Express.js, Mongoose ODM, JWT Authentication, Bcrypt |
-| **Database** | MongoDB Atlas Cloud Database |
-| **AI Integration** | OpenRouter API (`nvidia/nemotron-3-super-120b-a12b:free`, Gemini) |
-| **Job Market API** | Arbeitnow Free Job Board API (No API Key Required) |
-| **DevOps & Containers** | Docker, Docker Compose, Nginx |
+### Frontend
+- **Framework**: React 18, Vite 6
+- **Routing**: React Router 7
+- **Styling**: Tailwind CSS, Framer Motion (Animations), Lucide React (Icons)
+- **Data Visualization**: Recharts
+- **PDF Export**: html2canvas, jsPDF
 
----
+### Backend
+- **Runtime**: Node.js 20+, Express.js 4
+- **Database & ODM**: MongoDB Atlas, Mongoose ODM
+- **Authentication & Security**: JSON Web Tokens (JWT), BcryptJS, Helmet, Express Rate Limit
+- **AI Service**: OpenRouter API Integration (Gemini, Nemotron, MiMo Flash)
+- **Job API Integration**: Arbeitnow Free API & JSearch RapidAPI
 
-## ⚡ Quick Start with Docker (Recommended)
-
-### 1. Prerequisites
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed & running.
-
-### 2. Clone the Repository
-```bash
-git clone https://github.com/Pusri27/AiCareerAdvisor.git
-cd AiCareerAdvisor
-```
-
-### 3. Setup Environment Variables
-Configure `server/.env`:
-```env
-PORT=5001
-MONGODB_URI=your_mongodb_atlas_connection_string
-JWT_SECRET=your_jwt_secret_key
-OPENROUTER_API_KEY=your_openrouter_api_key
-OPENROUTER_MODEL=nvidia/nemotron-3-super-120b-a12b:free
-```
-
-Configure `client/.env`:
-```env
-VITE_API_URL=http://localhost:5001/api
-```
-
-### 4. Launch Containers
-```bash
-docker compose up --build -d
-```
-
-#### 🌐 Access URLs:
-- **Frontend Application**: [http://localhost:3000](http://localhost:3000)
-- **Backend API Server**: [http://localhost:5001](http://localhost:5001)
-
----
-
-## 💻 Local Development (Without Docker)
-
-### 1. Install Dependencies
-```bash
-# Install root, server, and client dependencies
-npm run install:all
-```
-
-### 2. Seed Presentation Demo Account
-To quickly populate rich demo data (skills, goals, job applications, AI chat history) for presentation:
-```bash
-cd server
-node seed-presentation.js
-```
-
-### 3. Run Development Server
-```bash
-npm run dev
-```
-
----
-
-## 📊 Presentation Account Credentials
-
-For live demos and testing, you can use the pre-configured presentation account:
-
-- 📧 **Email**: `shark@animal.com`
-- 🔑 **Password**: `Shark123`
-- 👤 **Role Profile**: Full-Stack Engineer → Lead AI Architect
-- 📈 **Pre-populated Data**: 8 Skills, Career Score 88/100, 4 Job Tracker entries (Interview & Offer stages), 3 Active Goals, and full AI Chat history.
+### DevOps & Deployment
+- **Containerization**: Docker, Docker Compose, Nginx
+- **Hosting**: Vercel (Client & Server)
 
 ---
 
@@ -129,42 +73,152 @@ For live demos and testing, you can use the pre-configured presentation account:
 
 ```
 AiCareerAdvisor/
-├── client/                   # React Vite Frontend Application
+├── client/                   # Frontend React + Vite Application
 │   ├── src/
-│   │   ├── components/      # UI components & Layouts
+│   │   ├── components/      # UI components (Kanban, Skill Matrix, Goal Card)
+│   │   ├── context/         # Auth & Application State
 │   │   ├── hooks/           # Custom React hooks (useAgent, useAuth)
-│   │   ├── pages/           # Pages (Dashboard, AIChat, Skills, Jobs)
-│   │   └── services/        # Axios API client
-│   ├── Dockerfile.dev       # Development Docker container
-│   ├── Dockerfile           # Production Nginx container
-│   └── nginx.conf           # Nginx reverse proxy configuration
+│   │   ├── pages/           # Views (Dashboard, AIChat, Skills, Jobs, ApplicationTracker)
+│   │   └── services/        # Axios API Client & Endpoints
+│   ├── Dockerfile.dev       # Development Container Setup
+│   ├── Dockerfile           # Multi-stage Nginx Production Build
+│   └── nginx.conf           # Production Reverse Proxy Setup
 │
-├── server/                  # Express.js Backend API
-│   ├── config/              # MongoDB connection setup
-│   ├── middleware/          # JWT auth & security rate-limiting
-│   ├── models/              # Mongoose database schemas
-│   ├── routes/              # Express API endpoints
-│   ├── services/            # OpenRouter AI & Arbeitnow Job Search services
-│   ├── seed-presentation.js # Presentation seed script
-│   └── Dockerfile.dev       # Development Docker container
+├── server/                  # Backend Express.js API Engine
+│   ├── config/              # MongoDB Connection & Configurations
+│   ├── middleware/          # Auth Guard, Rate Limiting, Error Handler
+│   ├── models/              # Mongoose Schemas (User, Skill, Goal, JobApplication)
+│   ├── routes/              # Express API Routes (/auth, /skills, /goals, /agent, /jobs)
+│   ├── services/            # OpenRouter AI Multi-Agent & Job API Integrations
+│   ├── seed-presentation.js # Presentation Demo Data Generator
+│   └── Dockerfile.dev       # Backend Development Container
 │
-├── docker-compose.yml       # Docker Compose multi-service setup
-└── README.md                # Project documentation
+├── DEPLOYMENT.md            # Detailed Vercel Deployment Instructions
+├── docker-compose.yml       # Docker Multi-Container Configuration
+└── package.json             # Root Scripts & Monorepo Controls
 ```
+
+---
+
+## ⚡ Quick Start Guide
+
+### 1. Prerequisites
+- **Node.js**: `v20.x` or higher
+- **npm**: `v9.x` or higher
+- **MongoDB Atlas** database connection string
+- **Docker Desktop** *(Optional, for containerized execution)*
+
+---
+
+### Option A: Running with Docker (Recommended)
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Pusri27/AiCareerAdvisor.git
+cd AiCareerAdvisor
+
+# 2. Create environment files
+# Copy server environment variables
+cp server/.env.example server/.env
+
+# 3. Spin up services
+docker compose up --build -d
+```
+
+Access endpoints:
+- **Frontend App**: [http://localhost:3000](http://localhost:3000)
+- **Backend API**: [http://localhost:5001/api](http://localhost:5001/api)
+
+---
+
+### Option B: Local Development (Without Docker)
+
+#### 1. Install Dependencies
+```bash
+# Install root, server, and client packages in one command
+npm run install:all
+```
+
+#### 2. Environment Configuration
+
+Create `server/.env`:
+```env
+PORT=5001
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/career-advisor?retryWrites=true&w=majority
+JWT_SECRET=your_super_secret_jwt_key
+OPENROUTER_API_KEY=sk-or-v1-your-openrouter-key
+OPENROUTER_MODEL_CHAT=xiaomi/mimo-v2-flash:free
+OPENROUTER_MODEL_JSON=openai/gpt-3.5-turbo
+```
+
+Create `client/.env`:
+```env
+VITE_API_URL=http://localhost:5001/api
+```
+
+#### 3. Seed Presentation Demo Account (Optional)
+Populate rich sample data (skills, goals, applications, AI chat history) for testing:
+```bash
+cd server
+node seed-presentation.js
+```
+
+#### 4. Run Development Servers
+```bash
+# Run both client and server concurrently from root
+npm run dev
+```
+
+---
+
+## 🔑 Demo Account Credentials
+
+For instant access and live demonstrations, use the pre-configured demo user:
+
+- 📧 **Email**: `shark@animal.com`
+- 🔑 **Password**: `Shark123`
+- 🎯 **Profile**: Full-Stack Engineer targetting Lead AI Architect
+- 📈 **Includes**: 8 Core Skills, 88% Readiness Score, 4 Kanban Applications, 3 Active Goals, and full AI Chat history.
+
+---
+
+## 📡 API Overview
+
+| Endpoint Group | Base Route | Description |
+| :--- | :--- | :--- |
+| **Auth** | `/api/auth` | Register, login, current user verification (`/me`) |
+| **Skills** | `/api/skills` | Manage skills, updates, historical logs, readiness scores |
+| **Goals** | `/api/goals` | SMART goal creation, milestone progress updates |
+| **Applications** | `/api/applications` | Job tracker CRUD & stage status updates |
+| **AI Agent** | `/api/agent` | Trigger Career, Skill, Learning agents & AI chat coach |
+| **Job Market** | `/api/jobs` | Real-time external job listings search |
+
+---
+
+## 🚀 Cloud Deployment
+
+The repository includes complete configurations for deployment on **Vercel**:
+- Refer to [DEPLOYMENT.md](file:///Users/pusri/Documents/Ai_Carrer_Advisor/DEPLOYMENT.md) for step-by-step guidance on deploying client and server independently.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome!  
-Feel free to open an issue or submit a pull request on GitHub.
+Contributions, issues, and feature requests are always welcome!
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git checkout -b feature/AmazingFeature`)
+5. Open a Pull Request
 
 ---
 
 ## 📝 License
 
-This project is licensed under the [MIT License](LICENSE).
+Distributed under the **MIT License**. See `LICENSE` for details.
 
 ---
 
-⭐ **Star this repository if you find it helpful!**
+<p center>
+  Made with ❤️ by <b>Pusri</b> • If you find this project useful, please consider giving it a ⭐!
+</p>
