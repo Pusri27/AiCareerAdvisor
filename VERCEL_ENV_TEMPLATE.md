@@ -1,80 +1,30 @@
-# Environment Variables Template for Vercel
+# Single Project Deployment Guide for Vercel
 
-## Backend Environment Variables
+With the root `vercel.json` file in place, you can deploy the entire application (Frontend + Backend) as **1 Single Vercel Project**!
 
-Copy these to Vercel Dashboard → Backend Project → Settings → Environment Variables
+---
 
-```bash
-# Database Configuration
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/career-advisor?retryWrites=true&w=majority
+## 🚀 How to Deploy in 1 Click / 1 Project
 
-# Authentication
-JWT_SECRET=your-super-secret-jwt-key-minimum-32-characters-long
+1. Go to **[Vercel Dashboard](https://vercel.com/dashboard)**.
+2. Click **Add New...** → **Project**.
+3. Select your GitHub repository (`Pusri27/AiCareerAdvisor`) and click **Import**.
+4. Keep Root Directory as **`./`** (Root directory).
+5. In **Environment Variables**, add the following backend variables:
 
-# OpenRouter API Configuration
+```env
+MONGODB_URI=mongodb+srv://admin:cAaGftwlNMZoFXKJ@cluster0.xvrznan.mongodb.net/ai_career_advisor?retryWrites=true&w=majority&appName=Cluster0
+JWT_SECRET=super-secret-jwt-key-change-this-in-production
+OPENROUTER_API_KEY=sk-or-v1-your-openrouter-api-key-here
 OPENROUTER_MODEL=nvidia/nemotron-3-super-120b-a12b:free
-OPENROUTER_MODEL_CHAT=nvidia/nemotron-3-super-120b-a12b:free
-OPENROUTER_MODEL_JSON=nvidia/nemotron-3-super-120b-a12b:free
-
-# Optional: Job Search API
-RAPIDAPI_KEY=your-rapidapi-key-for-jsearch
-
-# Optional: Frontend URL for CORS
-FRONTEND_URL=https://ai-career-advisor.vercel.app
-
-# Server Port (Vercel sets automatically, but can override)
-PORT=5001
 ```
+
+6. Click **Deploy**!
 
 ---
 
-## Frontend Environment Variables
+## 🎯 Benefits of Single Project Deployment
 
-Copy these to Vercel Dashboard → Frontend Project → Settings → Environment Variables
-
-```bash
-# Backend API URL (CRITICAL - Must include /api at the end!)
-VITE_API_URL=https://ai-career-advisor-api.vercel.app/api
-```
-
----
-
-## Important Notes
-
-1. **Never commit `.env` files** - They are gitignored for security
-2. **VITE_API_URL must end with `/api`** - This is the base URL for all API calls
-3. **Redeploy after setting variables** - Changes only take effect after redeployment
-4. **Use production values** - Don't use localhost URLs in production
-5. **MongoDB Atlas IP Whitelist** - Add `0.0.0.0/0` to allow Vercel connections
-
----
-
-## How to Set in Vercel
-
-1. Go to https://vercel.com/dashboard
-2. Select your project (backend or frontend)
-3. Go to **Settings** → **Environment Variables**
-4. Add each variable:
-   - Name: `MONGODB_URI`
-   - Value: `mongodb+srv://...`
-   - Environment: Production, Preview, Development (select all)
-5. Click **Save**
-6. **Redeploy** your project for changes to take effect
-
----
-
-## Verification
-
-### Backend
-```bash
-# Should return 200 OK
-curl https://your-backend-url.vercel.app/api/health
-```
-
-### Frontend
-Open browser console on your frontend URL and check:
-```javascript
-// Should show your backend URL
-console.log(import.meta.env.VITE_API_URL)
-// Expected: https://your-backend-url.vercel.app/api
-```
+- ✅ **No CORS Issues**: Frontend and Backend share the exact same domain.
+- ✅ **No Separate Projects**: 1 Project on Vercel Dashboard for everything.
+- ✅ **Relative `/api` Route**: All requests automatically route to Express backend.

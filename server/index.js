@@ -63,6 +63,20 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Middleware to ensure DB connection per request on Vercel
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (err) {
+        console.error('Database connection error on request:', err.message);
+        res.status(500).json({
+            success: false,
+            message: 'Database connection failed: ' + err.message
+        });
+    }
+});
+
 // API Routes (rate limiting applied per route)
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
