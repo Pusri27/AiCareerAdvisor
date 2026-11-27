@@ -112,8 +112,13 @@ class JobSearchService {
 
     cleanDescription(description) {
         if (!description) return '';
-        let cleaned = description.replace(/<[^>]*>/g, ' ');
-        cleaned = decodeEntities(cleaned).replace(/\s+/g, ' ').trim();
+        // Decode entities first (handles double-encoded &lt;div&gt; from Arbeitnow), strip HTML tags, then decode again
+        let cleaned = decodeEntities(description)
+            .replace(/<[^>]*>/g, ' ');
+        cleaned = decodeEntities(cleaned)
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
         if (cleaned.length > 420) {
             cleaned = cleaned.substring(0, 420).trimEnd() + '...';
         }

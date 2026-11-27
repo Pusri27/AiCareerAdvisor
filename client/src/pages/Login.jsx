@@ -57,7 +57,7 @@ export default function Login() {
                         <span className="font-serif text-2xl font-semibold text-white">CareerAI</span>
                     </Link>
 
-                    <h1 className="heading-1 mb-5 text-white">
+                    <h1 className="heading-1 mb-5 !text-white">
                         Welcome back.
                     </h1>
                     <p className="body-large text-white/90">

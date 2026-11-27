@@ -31,8 +31,8 @@ export default function Applications() {
         status: 'saved'
     });
 
-    const fetchData = useCallback(async () => {
-        setLoading(true);
+    const fetchData = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
         try {
             const [appsRes, statsRes] = await Promise.all([
                 applicationsAPI.getAll(),
@@ -43,7 +43,7 @@ export default function Applications() {
         } catch (error) {
             console.error('Failed to fetch applications:', error);
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
         }
     }, []);
 
@@ -67,7 +67,7 @@ export default function Applications() {
             setFormData({ jobTitle: '', company: '', location: '', status: 'saved' });
             triggerRefresh('applications');
             toast.success('Application added');
-            fetchData();
+            fetchData(true);
         } catch (error) {
             toast.error('Failed to add application');
         } finally {
@@ -83,10 +83,10 @@ export default function Applications() {
             await applicationsAPI.updateStatus(appId, newStatus);
             triggerRefresh('applications');
             toast.success(`Moved to ${newStatus}`);
-            fetchData();
+            fetchData(true);
         } catch (error) {
             toast.error('Failed to update status');
-            fetchData();
+            fetchData(true);
         }
     };
 
@@ -97,7 +97,7 @@ export default function Applications() {
             await applicationsAPI.delete(appId);
             triggerRefresh('applications');
             toast.success('Application removed');
-            fetchData();
+            fetchData(true);
         } catch (error) {
             setApplications(previous);
             toast.error('Failed to remove application');

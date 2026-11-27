@@ -93,8 +93,8 @@ export default function LearningPath() {
                                         <Trophy className="w-6 h-6 text-white" />
                                     </div>
                                     <div>
-                                        <h2 className="heading-3 text-white">Your Personalized Learning Plan</h2>
-                                        <p className="text-sm text-white/85">
+                                        <h2 className="heading-3 !text-white">Your Personalized Learning Plan</h2>
+                                        <p className="text-sm text-white/90">
                                             Estimated timeframe: <strong className="text-white">{learningData.estimatedTimeframe || '8–12 weeks'}</strong>
                                         </p>
                                     </div>

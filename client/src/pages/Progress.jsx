@@ -40,8 +40,8 @@ export default function Progress() {
     const [deleteConfirm, setDeleteConfirm] = useState({ show: false, goalId: null, goalTitle: '' });
     const [isExporting, setIsExporting] = useState(false);
 
-    const fetchData = useCallback(async () => {
-        setLoading(true);
+    const fetchData = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
         try {
             const [historyRes, analyticsRes, goalsRes] = await Promise.all([
                 progressAPI.getSkillHistory(parseInt(timeRange, 10)),
@@ -55,7 +55,7 @@ export default function Progress() {
         } catch (error) {
             console.error('Failed to fetch progress data:', error);
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
         }
     }, [timeRange]);
 
@@ -135,7 +135,7 @@ export default function Progress() {
             setGoalForm({ title: '', targetSkill: '', targetLevel: 80, deadline: '', milestones: [] });
             setFormErrors({});
             setNewMilestone('');
-            fetchData();
+            fetchData(true);
         } catch (error) {
             console.error('Failed to create goal:', error);
             showToast.error('Failed to create goal');
@@ -166,7 +166,7 @@ export default function Progress() {
             triggerRefresh('goals');
             setDeleteConfirm({ show: false, goalId: null, goalTitle: '' });
             showToast.success('Goal deleted');
-            fetchData();
+            fetchData(true);
         } catch (error) {
             showToast.error('Failed to delete goal');
         }

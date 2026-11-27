@@ -294,7 +294,7 @@ export default function Dashboard() {
                                     <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mx-auto mb-3.5">
                                         <MessageSquare className="w-5 h-5 text-white" />
                                     </div>
-                                    <h3 className="heading-4 text-white mb-1.5">
+                                    <h3 className="heading-4 !text-white mb-1.5">
                                         Career Advisor Chat
                                     </h3>
                                     <p className="text-sm text-white/85 mb-5">

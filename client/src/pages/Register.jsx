@@ -86,7 +86,7 @@ export default function Register() {
                         <span className="font-serif text-2xl font-semibold text-white">CareerAI</span>
                     </Link>
 
-                    <h1 className="heading-1 mb-5 text-white">
+                    <h1 className="heading-1 mb-5 !text-white">
                         Build your roadmap.
                     </h1>
                     <p className="body-large text-white/90">

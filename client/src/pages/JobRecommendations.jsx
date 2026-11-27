@@ -279,14 +279,21 @@ export default function JobRecommendations() {
 
                         {aiJobs.length > 0 ? (
                             <div className="space-y-4">
-                                {aiJobs.map((job, index) => (
-                                    <JobCard
-                                        key={job.job_id || index}
-                                        job={job}
-                                        matchDetails={getMatchDetails(index)}
-                                        showAIBadge
-                                    />
-                                ))}
+                                {aiJobs
+                                    .map((job, originalIndex) => ({
+                                        job,
+                                        matchDetails: getMatchDetails(originalIndex),
+                                        originalIndex,
+                                    }))
+                                    .sort((a, b) => (b.matchDetails?.matchScore ?? -1) - (a.matchDetails?.matchScore ?? -1))
+                                    .map(({ job, matchDetails, originalIndex }) => (
+                                        <JobCard
+                                            key={job.job_id || originalIndex}
+                                            job={job}
+                                            matchDetails={matchDetails}
+                                            showAIBadge
+                                        />
+                                    ))}
                             </div>
                         ) : analyzing ? (
                             <div className="card p-10 text-center">

@@ -289,7 +289,7 @@ export default function Landing() {
                             <p className="text-xs font-semibold uppercase tracking-widest text-white/80 mb-3">
                                 Built for Real Transitions
                             </p>
-                            <h2 className="heading-2 mb-4 text-white">
+                            <h2 className="heading-2 mb-4 !text-white">
                                 Turn weekly learning into measurable career momentum
                             </h2>
                             <p className="body-large mb-8 text-white/90">
