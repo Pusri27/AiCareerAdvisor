@@ -89,7 +89,7 @@ export default function Register() {
                     <h1 className="heading-1 mb-5 !text-white">
                         Build your roadmap.
                     </h1>
-                    <p className="body-large text-white/90">
+                    <p className="body-large !text-white/90">
                         Create your workspace to benchmark your skills, uncover growth priorities, and organize every role you target.
                     </p>
                 </div>

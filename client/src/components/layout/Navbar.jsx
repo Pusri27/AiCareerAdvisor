@@ -51,8 +51,8 @@ export default function Navbar() {
 
     const handleLogout = () => {
         setMobileMenuOpen(false);
-        navigate('/', { replace: true });
-        setTimeout(() => logout(), 0);
+        localStorage.removeItem('token');
+        window.location.assign('/');
     };
 
     const firstName = user?.name?.split(' ')[0] || 'Account';

@@ -292,14 +292,14 @@ export default function Landing() {
                             <h2 className="heading-2 mb-4 !text-white">
                                 Turn weekly learning into measurable career momentum
                             </h2>
-                            <p className="body-large mb-8 text-white/90">
+                            <p className="body-large mb-8 !text-white/90">
                                 Whether you are stepping into a senior engineering track, shifting domains, or organizing an active job search, CareerAI keeps your preparation structured and accountable.
                             </p>
                             <div className="flex flex-wrap gap-3">
                                 <Link to="/register">
                                     <Button
                                         size="lg"
-                                        className="bg-white !text-[#2E5246] hover:bg-[#FAF8F4] shadow-md"
+                                        className="!bg-white !text-[#2E5246] hover:!bg-[#FAF8F4] shadow-md"
                                     >
                                         Create Free Account
                                     </Button>
@@ -309,7 +309,7 @@ export default function Landing() {
                                     variant="outline"
                                     loading={demoLoading}
                                     onClick={handleTryDemo}
-                                    className="bg-transparent !text-white border-white/60 hover:bg-white/15 hover:border-white"
+                                    className="!bg-transparent !text-white !border-white/75 hover:!bg-white/15 hover:!border-white"
                                 >
                                     Explore Live Demo
                                 </Button>

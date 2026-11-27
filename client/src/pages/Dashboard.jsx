@@ -302,7 +302,7 @@ export default function Dashboard() {
                                     </p>
                                     <Link to="/chat">
                                         <Button
-                                            className="w-full bg-white !text-[#2E5246] hover:bg-[#FAF8F4]"
+                                            className="w-full !bg-white !text-[#2E5246] hover:!bg-[#FAF8F4]"
                                             icon={ArrowRight}
                                             iconPosition="right"
                                         >
