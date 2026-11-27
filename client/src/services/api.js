@@ -18,11 +18,15 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// Handle response errors
+// Handle expired session 401s without wiping out Login/Register form errors
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        const requestUrl = error.config?.url || '';
+        const isAuthEndpoint = requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register') || requestUrl.includes('/auth/demo');
+        const isOnAuthPage = window.location.pathname === '/login' || window.location.pathname === '/register';
+
+        if (error.response?.status === 401 && !isAuthEndpoint && !isOnAuthPage) {
             localStorage.removeItem('token');
             window.location.href = '/login';
         }
@@ -34,6 +38,7 @@ api.interceptors.response.use(
 export const authAPI = {
     register: (data) => api.post('/auth/register', data),
     login: (data) => api.post('/auth/login', data),
+    demoLogin: () => api.post('/auth/demo'),
     getProfile: () => api.get('/auth/profile'),
     getMe: () => api.get('/auth/me'),
     updateProfile: (data) => api.put('/auth/profile', data)
@@ -50,13 +55,15 @@ export const profileAPI = {
 // Agent API
 export const agentAPI = {
     analyzeSkills: (skills) => api.post('/agent/analyze-skills', { skills }),
-    getCareerAdvice: (profile) => api.post('/agent/career-advice', { profile }),
+    getCareerAdvice: (question = '') => api.post('/agent/career-advice', { question }),
     getJobRecommendations: (profile) => api.post('/agent/job-recommendations', { profile }),
-    matchJobs: (profile) => api.post('/agent/job-recommendations', { profile }), // Alias
-    getLearningPath: (skillGaps) => api.post('/agent/learning-path', { skillGaps }),
+    matchJobs: (profile) => api.post('/agent/job-recommendations', { profile }),
+    getLearningPath: (skillGaps = []) => api.post('/agent/learning-path', { skillGaps }),
     getFullAnalysis: (profile) => api.post('/agent/full-analysis', { profile }),
-    fullAnalysis: () => api.post('/agent/full-analysis'), // Alias for Dashboard
-    chat: (message, sessionId) => api.post('/agent/chat', { message, sessionId })
+    fullAnalysis: () => api.post('/agent/full-analysis'),
+    chat: (message, sessionId) => api.post('/agent/chat', { message, sessionId }),
+    getChatSessions: () => api.get('/agent/chat/sessions'),
+    getChatSession: (id) => api.get(`/agent/chat/sessions/${id}`)
 };
 
 // Progress API

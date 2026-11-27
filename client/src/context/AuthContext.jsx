@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authAPI, profileAPI } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -8,11 +8,7 @@ export const AuthProvider = ({ children }) => {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        checkAuth();
-    }, []);
-
-    const checkAuth = async () => {
+    const checkAuth = useCallback(async () => {
         const token = localStorage.getItem('token');
         if (!token) {
             setLoading(false);
@@ -32,51 +28,65 @@ export const AuthProvider = ({ children }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const login = async (email, password) => {
+    useEffect(() => {
+        checkAuth();
+    }, [checkAuth]);
+
+    const login = useCallback(async (email, password) => {
         const response = await authAPI.login({ email, password });
         const { token, ...userData } = response.data.data;
         localStorage.setItem('token', token);
         setUser(userData);
 
-        // Fetch profile
         const profileRes = await profileAPI.get();
         setProfile(profileRes.data.data);
 
         return response.data;
-    };
+    }, []);
 
-    const register = async (name, email, password) => {
+    const loginDemo = useCallback(async () => {
+        const response = await authAPI.demoLogin();
+        const { token, ...userData } = response.data.data;
+        localStorage.setItem('token', token);
+        setUser(userData);
+
+        const profileRes = await profileAPI.get();
+        setProfile(profileRes.data.data);
+
+        return response.data;
+    }, []);
+
+    const register = useCallback(async (name, email, password) => {
         const response = await authAPI.register({ name, email, password });
         const { token, ...userData } = response.data.data;
         localStorage.setItem('token', token);
         setUser(userData);
 
-        // Fetch profile
         const profileRes = await profileAPI.get();
         setProfile(profileRes.data.data);
 
         return response.data;
-    };
+    }, []);
 
-    const logout = () => {
+    const logout = useCallback(() => {
         localStorage.removeItem('token');
         setUser(null);
         setProfile(null);
-    };
+    }, []);
 
-    const updateProfile = async (data) => {
+    const updateProfile = useCallback(async (data) => {
         const response = await profileAPI.update(data);
         setProfile(response.data.data);
         return response.data;
-    };
+    }, []);
 
-    const refreshProfile = async () => {
+    const refreshProfile = useCallback(async () => {
         const response = await profileAPI.get();
         setProfile(response.data.data);
         return response.data;
-    };
+    }, []);
 
     return (
         <AuthContext.Provider value={{
@@ -84,6 +94,7 @@ export const AuthProvider = ({ children }) => {
             profile,
             loading,
             login,
+            loginDemo,
             register,
             logout,
             updateProfile,

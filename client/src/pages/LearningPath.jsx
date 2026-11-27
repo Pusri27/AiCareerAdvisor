@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
     GraduationCap,
     BookOpen,
@@ -8,9 +7,10 @@ import {
     CheckCircle,
     Trophy,
     Zap,
-    Clock,
+    AlertCircle,
+    RefreshCw
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import toast from 'react-hot-toast';
 import { useAgent } from '../hooks/useAgent';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
@@ -18,226 +18,180 @@ import Card, { CardHeader, CardTitle, CardDescription, CardContent } from '../co
 import Button from '../components/ui/Button';
 
 export default function LearningPath() {
-    const { profile } = useAuth();
     const { getLearningPath } = useAgent();
     const [learningData, setLearningData] = useState(null);
+    const [error, setError] = useState('');
     const [generating, setGenerating] = useState(false);
 
     const handleGenerate = async () => {
         setGenerating(true);
+        setError('');
         try {
             const result = await getLearningPath();
-            console.log('Learning Path API Result:', result);
-            console.log('Learning Path Data:', result.data);
-            setLearningData(result.data || result);
-        } catch (error) {
-            console.error('Failed to generate learning path:', error);
+            if (result?.success && result?.data) {
+                setLearningData(result.data);
+                toast.success('Learning plan generated');
+            } else {
+                const msg = result?.error || 'Could not build learning plan right now. Please try again.';
+                setError(msg);
+                toast.error(msg);
+            }
+        } catch (err) {
+            const msg = err.response?.data?.message || 'Failed to generate learning plan. Please retry.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setGenerating(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-[var(--color-bg-secondary)]">
+        <div className="min-h-screen flex flex-col bg-[var(--color-bg-primary)]">
             <Navbar />
 
-            <main className="flex-1 pt-24 pb-12 px-4">
+            <main className="flex-1 pt-24 pb-14 px-4">
                 <div className="max-w-4xl mx-auto">
-                    {/* Header */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-8"
-                    >
-                        <h1 className="heading-2 mb-2">Learning Path</h1>
-                        <p className="body text-[var(--color-text-secondary)]">
-                            Curated resources and milestones to accelerate your growth.
-                        </p>
-                    </motion.div>
+                    <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <p className="caption mb-1 text-[var(--color-primary)]">Skill Development</p>
+                            <h1 className="heading-2 mb-1">Learning Plan</h1>
+                            <p className="body">Curated courses, focus areas, and weekly habits tailored to your goals.</p>
+                        </div>
+                        {learningData && (
+                            <Button variant="secondary" size="sm" onClick={handleGenerate} loading={generating} icon={RefreshCw}>
+                                Regenerate Plan
+                            </Button>
+                        )}
+                    </div>
 
-                    {/* Generate Button */}
-                    {!learningData && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
-                        >
-                            <Card className="text-center py-16 bg-[var(--color-bg-primary)] border-dashed border-2 border-[var(--color-border-primary)] shadow-none">
-                                <div className="w-20 h-20 bg-[var(--color-accent-light)] rounded-full flex items-center justify-center mx-auto mb-6">
-                                    <GraduationCap className="w-8 h-8 text-[var(--color-accent)]" />
-                                </div>
-                                <h3 className="heading-3 mb-2">
-                                    Get Your Personalized Learning Plan
-                                </h3>
-                                <p className="body text-[var(--color-text-secondary)] mb-8 max-w-md mx-auto">
-                                    Our AI analyzes your current skills and career goals to build a custom curriculum just for you.
-                                </p>
-                                <Button
-                                    onClick={handleGenerate}
-                                    loading={generating}
-                                    icon={Sparkles}
-                                    size="lg"
-                                >
-                                    Generate Learning Path
-                                </Button>
-                            </Card>
-                        </motion.div>
+                    {error && (
+                        <div role="alert" className="flex items-start gap-3 p-4 mb-6 rounded-xl bg-[var(--color-error-light)] border border-[var(--color-error)]/30">
+                            <AlertCircle className="w-5 h-5 text-[var(--color-error)] shrink-0 mt-0.5" />
+                            <p className="text-sm text-[var(--color-error)] font-medium">{error}</p>
+                        </div>
                     )}
 
-                    {/* Learning Path Results */}
-                    {learningData && (
-                        <div className="space-y-8">
-                            {/* Path Header */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                            >
-                                <div className="p-8 rounded-xl bg-[var(--color-accent-light)] border border-[var(--color-accent)]/20 text-center">
-                                    <Trophy className="w-12 h-12 text-[var(--color-accent)] mx-auto mb-4" />
-                                    <h2 className="heading-2 mb-2">
-                                        Your Personalized Learning Path
-                                    </h2>
-                                    <p className="body text-[var(--color-text-secondary)] mb-6">
-                                        Estimated duration: <span className="font-semibold text-[var(--color-text-primary)]">{learningData.estimatedTimeframe || 'Varies'}</span>
-                                    </p>
-                                    <Button
-                                        variant="secondary"
-                                        onClick={handleGenerate}
-                                        loading={generating}
-                                        icon={Sparkles}
-                                        size="sm"
-                                    >
-                                        Regenerate Plan
-                                    </Button>
+                    {!learningData ? (
+                        <Card className="text-center py-14 border-dashed border-2">
+                            <div className="w-14 h-14 bg-[var(--color-primary-lighter)] rounded-2xl flex items-center justify-center mx-auto mb-5">
+                                <GraduationCap className="w-7 h-7 text-[var(--color-primary)]" />
+                            </div>
+                            <h2 className="heading-3 mb-2">Build Your Personalized Curriculum</h2>
+                            <p className="body mb-7 max-w-md mx-auto">
+                                Generate a structured sequence of courses, priorities, and study habits based on your current skill gaps.
+                            </p>
+                            <Button onClick={handleGenerate} loading={generating} icon={Sparkles} size="lg">
+                                {generating ? 'Building Curriculum...' : 'Generate Learning Plan'}
+                            </Button>
+                        </Card>
+                    ) : (
+                        <div className="space-y-6">
+                            {/* Summary Banner */}
+                            <div className="p-6 rounded-2xl bg-[var(--color-secondary)] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                                        <Trophy className="w-6 h-6 text-white" />
+                                    </div>
+                                    <div>
+                                        <h2 className="heading-3 text-white">Your Personalized Learning Plan</h2>
+                                        <p className="text-sm text-white/85">
+                                            Estimated timeframe: <strong className="text-white">{learningData.estimatedTimeframe || '8–12 weeks'}</strong>
+                                        </p>
+                                    </div>
                                 </div>
-                            </motion.div>
+                            </div>
 
-                            {/* Learning Priorities */}
+                            {/* Priorities */}
                             {learningData.learningPriorities?.length > 0 && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.1 }}
-                                >
-                                    <Card>
-                                        <CardHeader>
-                                            <div className="flex items-center gap-2">
-                                                <Zap className="w-5 h-5 text-[var(--color-warning)]" />
-                                                <CardTitle>Learning Priorities</CardTitle>
+                                <Card>
+                                    <CardHeader>
+                                        <div className="flex items-center gap-2">
+                                            <Zap className="w-5 h-5 text-[var(--color-primary)]" />
+                                            <CardTitle>Top Focus Areas</CardTitle>
+                                        </div>
+                                        <CardDescription>Prioritize these areas for the highest career leverage</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="space-y-2.5">
+                                        {learningData.learningPriorities.map((priority, i) => (
+                                            <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-[var(--color-bg-primary)] border border-[var(--color-border-secondary)]">
+                                                <span className="w-6 h-6 rounded-full bg-[var(--color-primary-lighter)] text-[var(--color-primary-dark)] flex items-center justify-center text-xs font-bold shrink-0">
+                                                    {i + 1}
+                                                </span>
+                                                <p className="text-sm font-medium text-[var(--color-text-primary)]">{priority}</p>
                                             </div>
-                                            <CardDescription>Focus on these key areas for maximum impact</CardDescription>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <div className="space-y-2">
-                                                {learningData.learningPriorities.map((priority, i) => (
-                                                    <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-[var(--color-bg-tertiary)]">
-                                                        <div className="w-6 h-6 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center flex-shrink-0 mt-0.5">
-                                                            <span className="text-xs font-bold text-[var(--color-accent)]">{i + 1}</span>
-                                                        </div>
-                                                        <p className="body text-[var(--color-text-primary)]">{priority}</p>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </motion.div>
+                                        ))}
+                                    </CardContent>
+                                </Card>
                             )}
 
                             {/* Recommended Courses */}
                             {learningData.recommendedCourses?.length > 0 && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.2 }}
-                                >
-                                    <Card>
-                                        <CardHeader>
-                                            <div className="flex items-center gap-2">
-                                                <GraduationCap className="w-5 h-5 text-[var(--color-accent)]" />
-                                                <CardTitle>Recommended Courses</CardTitle>
-                                            </div>
-                                            <CardDescription>{learningData.recommendedCourses.length} courses curated for your learning journey</CardDescription>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <div className="space-y-4">
-                                                {learningData.recommendedCourses.map((course, i) => (
-                                                    <div key={i} className="p-4 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] hover:border-[var(--color-accent)]/30 transition-colors">
-                                                        <div className="flex items-start justify-between gap-4">
-                                                            <div className="flex-1">
-                                                                <div className="flex items-center gap-2 mb-2">
-                                                                    <BookOpen className="w-4 h-4 text-[var(--color-accent)]" />
-                                                                    <h4 className="font-semibold text-[var(--color-text-primary)]">
-                                                                        {course.title}
-                                                                    </h4>
-                                                                </div>
-                                                                <div className="flex items-center gap-3 text-xs text-[var(--color-text-tertiary)] mb-2">
-                                                                    <span className="font-medium">{course.platform}</span>
-                                                                    <span>•</span>
-                                                                    <span>{course.duration}</span>
-                                                                    <span>•</span>
-                                                                    <span className="px-2 py-0.5 rounded bg-[var(--color-accent-light)] text-[var(--color-accent)]">
-                                                                        {course.level}
-                                                                    </span>
-                                                                </div>
-                                                                <p className="body-small text-[var(--color-text-secondary)]">
-                                                                    {course.description}
-                                                                </p>
-                                                            </div>
-                                                            {course.url && (
-                                                                <button
-                                                                    onClick={() => {
-                                                                        let url = course.url;
-
-                                                                        // Validate and fix URL
-                                                                        if (!url.startsWith('http://') && !url.startsWith('https://')) {
-                                                                            url = `https://${url}`;
-                                                                        }
-
-                                                                        console.log('Opening course URL:', url);
-                                                                        window.open(url, '_blank', 'noopener,noreferrer');
-                                                                    }}
-                                                                    className="btn-ghost btn-sm flex items-center gap-2 flex-shrink-0"
-                                                                >
-                                                                    <ExternalLink className="w-4 h-4" />
-                                                                    View Course
-                                                                </button>
+                                <Card>
+                                    <CardHeader>
+                                        <div className="flex items-center gap-2">
+                                            <GraduationCap className="w-5 h-5 text-[var(--color-secondary)]" />
+                                            <CardTitle>Recommended Courses</CardTitle>
+                                        </div>
+                                        <CardDescription>{learningData.recommendedCourses.length} curated resources</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="space-y-3.5">
+                                        {learningData.recommendedCourses.map((course, i) => (
+                                            <div key={i} className="p-4 rounded-xl bg-[var(--color-bg-primary)] border border-[var(--color-border-primary)]">
+                                                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-2 mb-1.5">
+                                                            <BookOpen className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                                                            <h4 className="font-semibold text-[var(--color-text-primary)]">{course.title}</h4>
+                                                        </div>
+                                                        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-tertiary)] mb-2">
+                                                            <span className="font-semibold text-[var(--color-text-secondary)]">{course.platform}</span>
+                                                            <span>·</span>
+                                                            <span>{course.duration}</span>
+                                                            {course.level && (
+                                                                <span className="badge badge-primary">{course.level}</span>
                                                             )}
                                                         </div>
+                                                        <p className="body-small">{course.description}</p>
                                                     </div>
-                                                ))}
+                                                    {course.url && (
+                                                        <a
+                                                            href={course.url.startsWith('http') ? course.url : `https://${course.url}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="shrink-0"
+                                                        >
+                                                            <Button variant="secondary" size="sm" icon={ExternalLink} iconPosition="right">
+                                                                Open Course
+                                                            </Button>
+                                                        </a>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </CardContent>
-                                    </Card>
-                                </motion.div>
+                                        ))}
+                                    </CardContent>
+                                </Card>
                             )}
-                            {/* Daily Habits */}
+
+                            {/* Weekly Habits */}
                             {learningData.dailyHabits?.length > 0 && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.5 }}
-                                >
-                                    <Card>
-                                        <CardHeader>
-                                            <div className="flex items-center gap-2">
-                                                <CheckCircle className="w-5 h-5 text-[var(--color-success)]" />
-                                                <CardTitle>Habits for Success</CardTitle>
+                                <Card>
+                                    <CardHeader>
+                                        <div className="flex items-center gap-2">
+                                            <CheckCircle className="w-5 h-5 text-[var(--color-success)]" />
+                                            <CardTitle>Study Habits for Consistency</CardTitle>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="grid sm:grid-cols-2 gap-3">
+                                        {learningData.dailyHabits.map((habit, i) => (
+                                            <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-[var(--color-bg-primary)] border border-[var(--color-border-secondary)]">
+                                                <span className="w-6 h-6 rounded-full bg-[var(--color-success-light)] text-[var(--color-success)] flex items-center justify-center text-xs font-bold shrink-0">
+                                                    {i + 1}
+                                                </span>
+                                                <span className="text-sm text-[var(--color-text-primary)]">{habit}</span>
                                             </div>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <div className="grid sm:grid-cols-2 gap-3">
-                                                {learningData.dailyHabits.map((habit, i) => (
-                                                    <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-bg-tertiary)]">
-                                                        <div className="w-6 h-6 rounded-full bg-[var(--color-success)]/10 text-[var(--color-success)] flex items-center justify-center text-xs font-bold flex-shrink-0">
-                                                            {i + 1}
-                                                        </div>
-                                                        <span className="body-small text-[var(--color-text-primary)]">{habit}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </motion.div>
+                                        ))}
+                                    </CardContent>
+                                </Card>
                             )}
                         </div>
                     )}

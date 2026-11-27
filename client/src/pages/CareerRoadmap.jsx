@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { MapPin, Target, ChevronRight, Sparkles, Calendar, CheckCircle, Clock } from 'lucide-react';
+import { Compass, Target, Sparkles, CheckCircle, Clock, AlertCircle, RefreshCw } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { useAgent } from '../hooks/useAgent';
 import Navbar from '../components/layout/Navbar';
@@ -12,151 +12,160 @@ export default function CareerRoadmap() {
     const { profile } = useAuth();
     const { getCareerAdvice } = useAgent();
     const [roadmap, setRoadmap] = useState(null);
+    const [error, setError] = useState('');
     const [generating, setGenerating] = useState(false);
 
     const handleGenerate = async () => {
         setGenerating(true);
+        setError('');
         try {
             const result = await getCareerAdvice();
-            setRoadmap(result.data);
-        } catch (error) {
-            console.error('Failed:', error);
+            if (result?.success && result?.data) {
+                setRoadmap(result.data);
+                toast.success('Career roadmap generated');
+            } else {
+                const msg = result?.error || 'Could not generate roadmap right now. Please try again.';
+                setError(msg);
+                toast.error(msg);
+            }
+        } catch (err) {
+            const msg = err.response?.data?.message || 'Failed to generate roadmap. Please retry.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setGenerating(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-[var(--color-bg-secondary)]">
+        <div className="min-h-screen flex flex-col bg-[var(--color-bg-primary)]">
             <Navbar />
-            <main className="flex-1 pt-24 pb-12 px-4">
+            <main className="flex-1 pt-24 pb-14 px-4">
                 <div className="max-w-4xl mx-auto">
-                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-                        <h1 className="heading-2 mb-2">Career Roadmap</h1>
-                        <p className="body text-[var(--color-text-secondary)]">
-                            AI-generated career path from {profile?.currentRole || 'current role'} to {profile?.targetRole || 'target role'}
-                        </p>
-                    </motion.div>
+                    <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <p className="caption mb-1 text-[var(--color-primary)]">Role Transition</p>
+                            <h1 className="heading-2 mb-1">Career Roadmap</h1>
+                            <p className="body">
+                                Strategic progression from <strong className="text-[var(--color-text-primary)]">{profile?.currentRole || 'your current role'}</strong> to <strong className="text-[var(--color-text-primary)]">{profile?.targetRole || 'your target role'}</strong>.
+                            </p>
+                        </div>
+                        {roadmap && (
+                            <Button variant="secondary" size="sm" onClick={handleGenerate} loading={generating} icon={RefreshCw}>
+                                Regenerate
+                            </Button>
+                        )}
+                    </div>
+
+                    {error && (
+                        <div role="alert" className="flex items-start gap-3 p-4 mb-6 rounded-xl bg-[var(--color-error-light)] border border-[var(--color-error)]/30">
+                            <AlertCircle className="w-5 h-5 text-[var(--color-error)] shrink-0 mt-0.5" />
+                            <p className="text-sm text-[var(--color-error)] font-medium">{error}</p>
+                        </div>
+                    )}
 
                     {!roadmap ? (
-                        <Card className="text-center py-16 bg-[var(--color-bg-primary)] border-dashed border-2 border-[var(--color-border-primary)] shadow-none">
-                            <div className="w-20 h-20 bg-[var(--color-accent-light)] rounded-full flex items-center justify-center mx-auto mb-6">
-                                <MapPin className="w-8 h-8 text-[var(--color-accent)]" />
+                        <Card className="text-center py-14 border-dashed border-2">
+                            <div className="w-14 h-14 bg-[var(--color-primary-lighter)] rounded-2xl flex items-center justify-center mx-auto mb-5">
+                                <Compass className="w-7 h-7 text-[var(--color-primary)]" />
                             </div>
-                            <h3 className="heading-3 mb-2">Generate Your Career Roadmap</h3>
-                            <p className="body text-[var(--color-text-secondary)] mb-8 max-w-md mx-auto">
-                                Get a personalized step-by-step guide tailored to your unique skills and goals.
+                            <h2 className="heading-3 mb-2">Generate Your Career Roadmap</h2>
+                            <p className="body mb-7 max-w-md mx-auto">
+                                Get phased milestones, required competencies, and immediate high-leverage actions calibrated to your profile.
                             </p>
                             <Button onClick={handleGenerate} loading={generating} icon={Sparkles} size="lg">
-                                {generating ? 'Generating...' : 'Generate Roadmap'}
+                                {generating ? 'Building Roadmap...' : 'Generate Roadmap'}
                             </Button>
                         </Card>
                     ) : (
-                        <div className="space-y-8">
-                            {/* Career Paths */}
+                        <div className="space-y-6">
                             {roadmap.careerPaths?.map((path, i) => (
-                                <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-                                    <div className="clean-card p-0 overflow-hidden">
-                                        <div className="p-6 md:p-8 bg-[var(--color-bg-primary)] border-b border-[var(--color-border-primary)]">
-                                            <div className="flex items-start justify-between gap-4">
-                                                <div className="flex gap-4">
-                                                    <div className="w-12 h-12 rounded-xl bg-[var(--color-accent-light)] flex items-center justify-center flex-shrink-0">
-                                                        <Target className="w-6 h-6 text-[var(--color-accent)]" />
-                                                    </div>
-                                                    <div>
-                                                        <h3 className="heading-3 text-[var(--color-text-primary)] mb-1">{path.title}</h3>
-                                                        <div className="flex items-center gap-4 text-sm text-[var(--color-text-tertiary)]">
-                                                            <div className="flex items-center gap-1.5">
-                                                                <Clock className="w-4 h-4" />
-                                                                <span>{path.timeline}</span>
-                                                            </div>
-                                                            <div className="px-2 py-0.5 rounded-full bg-[var(--color-success)]/10 text-[var(--color-success)] font-medium">
-                                                                {path.fitScore}% Match
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                <Card key={i} className="p-0 overflow-hidden">
+                                    <div className="p-6 bg-[var(--color-bg-secondary)] border-b border-[var(--color-border-primary)]">
+                                        <div className="flex items-start gap-4">
+                                            <div className="w-11 h-11 rounded-xl bg-[var(--color-primary-lighter)] flex items-center justify-center shrink-0">
+                                                <Target className="w-5 h-5 text-[var(--color-primary)]" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <h3 className="heading-3 mb-1.5">{path.title}</h3>
+                                                <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-text-tertiary)]">
+                                                    <span className="inline-flex items-center gap-1.5 font-medium">
+                                                        <Clock className="w-3.5 h-3.5" />
+                                                        {path.timeline}
+                                                    </span>
+                                                    <span className="badge badge-success">{path.fitScore}% Fit</span>
                                                 </div>
                                             </div>
-                                            <p className="body text-[var(--color-text-secondary)] mt-4 max-w-2xl">{path.description}</p>
+                                        </div>
+                                        <p className="body mt-4">{path.description}</p>
+                                    </div>
+
+                                    <div className="p-6 grid md:grid-cols-2 gap-8 bg-[var(--color-bg-primary)]/45">
+                                        <div>
+                                            <h4 className="heading-4 mb-4">Key Milestones</h4>
+                                            <ol className="relative pl-4 border-l-2 border-[var(--color-border-primary)] space-y-4">
+                                                {path.steps?.map((step, j) => (
+                                                    <li key={j} className="relative pl-5">
+                                                        <span className="absolute top-1.5 -left-[22px] w-3 h-3 rounded-full bg-[var(--color-primary)] ring-4 ring-[var(--color-bg-primary)]" />
+                                                        <p className="body-small text-[var(--color-text-primary)]">{step}</p>
+                                                    </li>
+                                                ))}
+                                            </ol>
                                         </div>
 
-                                        <div className="p-6 md:p-8 grid md:grid-cols-2 gap-8">
-                                            {/* Left: Steps */}
-                                            <div>
-                                                <h4 className="heading-4 mb-4 flex items-center gap-2">
-                                                    <span className="w-6 h-6 rounded-full bg-[var(--color-bg-tertiary)] flex items-center justify-center text-xs font-bold text-[var(--color-text-secondary)]">1</span>
-                                                    Milestones
-                                                </h4>
-                                                <div className="relative pl-4 border-l border-[var(--color-border-primary)] space-y-6">
-                                                    {path.steps?.map((step, j) => (
-                                                        <div key={j} className="relative pl-6">
-                                                            <div className="absolute top-1.5 -left-[21px] w-3 h-3 rounded-full bg-[var(--color-accent)] border border-white box-content" />
-                                                            <p className="body-small text-[var(--color-text-primary)]">{step}</p>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            {/* Right: Skills */}
-                                            <div>
-                                                <h4 className="heading-4 mb-4 flex items-center gap-2">
-                                                    <span className="w-6 h-6 rounded-full bg-[var(--color-bg-tertiary)] flex items-center justify-center text-xs font-bold text-[var(--color-text-secondary)]">2</span>
-                                                    Required Skills
-                                                </h4>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {path.requiredSkills?.map((skill, j) => (
-                                                        <span key={j} className="px-3 py-1.5 bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] rounded-md text-sm text-[var(--color-text-secondary)]">
-                                                            {skill}
-                                                        </span>
-                                                    ))}
-                                                </div>
+                                        <div>
+                                            <h4 className="heading-4 mb-4">Required Skills</h4>
+                                            <div className="flex flex-wrap gap-2">
+                                                {path.requiredSkills?.map((skill, j) => (
+                                                    <span
+                                                        key={j}
+                                                        className="px-3 py-1.5 bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)] rounded-lg text-xs font-medium text-[var(--color-text-primary)]"
+                                                    >
+                                                        {skill}
+                                                    </span>
+                                                ))}
                                             </div>
                                         </div>
                                     </div>
-                                </motion.div>
+                                </Card>
                             ))}
 
-                            {/* Immediate Actions */}
                             {roadmap.immediateActions?.length > 0 && (
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle>🎯 Immediate Actions</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="space-y-3">
-                                            {roadmap.immediateActions.map((action, i) => (
-                                                <div key={i} className="flex items-start gap-4 p-4 rounded-xl bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
-                                                    <CheckCircle className="w-5 h-5 text-[var(--color-accent)] mt-0.5 flex-shrink-0" />
-                                                    <div className="flex-1">
-                                                        <p className="font-medium text-[var(--color-text-primary)]">{action.action}</p>
-                                                        <p className="text-sm text-[var(--color-text-secondary)] mt-1">{action.reason}</p>
-                                                    </div>
-                                                    <span className="badge badge-warning flex-shrink-0 text-xs">{action.deadline}</span>
-                                                </div>
-                                            ))}
+                                        <div className="flex items-center gap-2">
+                                            <Target className="w-5 h-5 text-[var(--color-primary)]" />
+                                            <CardTitle>Immediate Actions</CardTitle>
                                         </div>
+                                    </CardHeader>
+                                    <CardContent className="space-y-3">
+                                        {roadmap.immediateActions.map((action, i) => (
+                                            <div key={i} className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-4 rounded-xl bg-[var(--color-bg-primary)] border border-[var(--color-border-primary)]">
+                                                <div className="flex items-start gap-3">
+                                                    <CheckCircle className="w-4 h-4 text-[var(--color-secondary)] mt-0.5 shrink-0" />
+                                                    <div>
+                                                        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{action.action}</p>
+                                                        <p className="body-small mt-0.5">{action.reason}</p>
+                                                    </div>
+                                                </div>
+                                                <span className="badge badge-warning shrink-0 self-start">{action.deadline}</span>
+                                            </div>
+                                        ))}
                                     </CardContent>
                                 </Card>
                             )}
 
-                            {/* Industry Insights */}
                             {roadmap.industryInsights && (
-                                <div className="p-6 rounded-xl bg-[var(--color-accent-light)] border border-[var(--color-accent)]/20">
-                                    <div className="flex items-start gap-4">
-                                        <Sparkles className="w-6 h-6 text-[var(--color-accent)] flex-shrink-0" />
+                                <div className="p-6 rounded-2xl bg-[var(--color-secondary-lighter)] border border-[var(--color-secondary)]/25">
+                                    <div className="flex items-start gap-3.5">
+                                        <Sparkles className="w-5 h-5 text-[var(--color-secondary)] shrink-0 mt-0.5" />
                                         <div>
-                                            <h3 className="font-semibold text-[var(--color-text-primary)] mb-2">Industry Insights</h3>
-                                            <p className="body text-[var(--color-text-secondary)]">{roadmap.industryInsights}</p>
+                                            <h3 className="heading-4 mb-1.5">Market & Industry Insights</h3>
+                                            <p className="body text-[var(--color-text-primary)]">{roadmap.industryInsights}</p>
                                         </div>
                                     </div>
                                 </div>
                             )}
-
-                            <div className="flex justify-center">
-                                <Button variant="ghost" onClick={handleGenerate} icon={Sparkles}>
-                                    Regenerate Roadmap
-                                </Button>
-                            </div>
                         </div>
                     )}
                 </div>

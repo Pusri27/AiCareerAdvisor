@@ -1,50 +1,56 @@
-import { motion } from 'framer-motion';
-import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from 'recharts';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Tooltip } from 'recharts';
 
 export default function SkillChart({ skills = [] }) {
-    // Transform skills data for radar chart
-    const chartData = skills.slice(0, 8).map(skill => ({
-        subject: skill.name.length > 10 ? skill.name.slice(0, 10) + '...' : skill.name,
+    const chartData = skills.slice(0, 7).map((skill) => ({
+        subject: skill.name.length > 11 ? `${skill.name.slice(0, 10)}…` : skill.name,
+        fullName: skill.name,
         value: skill.level,
         fullMark: 100
     }));
 
     if (chartData.length === 0) {
         return (
-            <div className="flex items-center justify-center h-64 text-slate-400">
-                No skills added yet
+            <div className="flex items-center justify-center h-64 text-sm text-[var(--color-text-tertiary)]">
+                Add skills in Skill Assessment to visualize your radar.
             </div>
         );
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full h-64"
-        >
+        <div className="w-full h-64">
             <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={chartData}>
-                    <PolarGrid stroke="#334155" />
+                <RadarChart cx="50%" cy="50%" outerRadius="66%" data={chartData}>
+                    <PolarGrid stroke="#E4DDD2" />
                     <PolarAngleAxis
                         dataKey="subject"
-                        tick={{ fill: '#94a3b8', fontSize: 11 }}
+                        tick={{ fill: '#4E4C47', fontSize: 11, fontWeight: 500 }}
                     />
                     <PolarRadiusAxis
                         angle={30}
                         domain={[0, 100]}
-                        tick={{ fill: '#64748b', fontSize: 10 }}
+                        tick={{ fill: '#6F6B64', fontSize: 10 }}
+                        axisLine={false}
+                    />
+                    <Tooltip
+                        formatter={(val) => [`${val}%`, 'Proficiency']}
+                        contentStyle={{
+                            backgroundColor: '#FFFFFF',
+                            border: '1px solid #E4DDD2',
+                            borderRadius: '10px',
+                            fontSize: '12px',
+                            color: '#1F1E1C'
+                        }}
                     />
                     <Radar
-                        name="Skill Level"
+                        name="Proficiency"
                         dataKey="value"
-                        stroke="#8b5cf6"
-                        fill="#8b5cf6"
-                        fillOpacity={0.4}
+                        stroke="#C85D3B"
+                        fill="#C85D3B"
+                        fillOpacity={0.22}
                         strokeWidth={2}
                     />
                 </RadarChart>
             </ResponsiveContainer>
-        </motion.div>
+        </div>
     );
 }

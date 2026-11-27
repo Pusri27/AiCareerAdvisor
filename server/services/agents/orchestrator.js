@@ -24,57 +24,43 @@ class AgentOrchestrator {
     }
 
     async runJobMatching(profile, jobs) {
-        return await this.agents.jobMatcher.matchJobs(profile, jobs);
+        return await this.agents.jobMatcher.matchJobs(profile, jobs.slice(0, 6));
     }
 
     async runLearningRecommendation(profile, skillGaps = []) {
         return await this.agents.learningAdvisor.recommend(profile, skillGaps);
     }
 
-    // Run comprehensive analysis with all agents
+    // Run focused dashboard analysis without exhausting free-tier concurrency limits
     async runFullAnalysis(profile, jobs = []) {
-        const results = await Promise.all([
-            this.runSkillAnalysis(profile),
-            this.runCareerAdvice(profile),
-            this.runJobMatching(profile, jobs),
-            this.runLearningRecommendation(profile)
-        ]);
+        const skillAnalysis = await this.runSkillAnalysis(profile);
+        const careerAdvice = await this.runCareerAdvice(profile);
 
         return {
-            skillAnalysis: results[0],
-            careerAdvice: results[1],
-            jobMatching: results[2],
-            learningPath: results[3],
+            skillAnalysis,
+            careerAdvice,
             timestamp: new Date().toISOString()
         };
     }
 
-    // General chat with career context
+    // General chat with persistent career context across EVERY turn
     async chat(profile, messages) {
         try {
-            console.log('=== Chat Debug ===');
-            console.log('Profile:', profile ? 'exists' : 'NULL');
-            console.log('Messages count:', messages.length);
-            console.log('First message:', messages[0]);
+            const systemContext = profile
+                ? `${PROMPTS.GENERAL_CHAT.system}\n\n${PROMPTS.GENERAL_CHAT.context(profile)}`
+                : PROMPTS.GENERAL_CHAT.system;
 
-            // Add system context as first user message if this is the start of conversation
-            const chatMessages = [];
+            const recentMessages = messages.slice(-16).map((m) => ({
+                role: m.role,
+                content: m.content,
+            }));
 
-            if (messages.length === 1 && profile) {
-                // First message - add context
-                const context = PROMPTS.GENERAL_CHAT.system + '\n\n' + PROMPTS.GENERAL_CHAT.context(profile);
-                chatMessages.push({
-                    role: 'system',
-                    content: context
-                });
-            }
+            const chatMessages = [
+                { role: 'system', content: systemContext },
+                ...recentMessages,
+            ];
 
-            // Add all user/assistant messages
-            chatMessages.push(...messages);
-
-            console.log('Sending to OpenRouter:', chatMessages.length, 'messages');
             const response = await openrouterService.chat(chatMessages);
-            console.log('Got response:', response ? 'success' : 'null');
 
             return {
                 success: true,
@@ -82,7 +68,6 @@ class AgentOrchestrator {
             };
         } catch (error) {
             console.error('Chat Error:', error);
-            console.error('Error details:', error.response?.data);
             return {
                 success: false,
                 error: error.message

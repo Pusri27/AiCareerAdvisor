@@ -1,42 +1,47 @@
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
     LayoutDashboard,
     Target,
-    MapPin,
+    Compass,
     Briefcase,
     GraduationCap,
-    MessageCircle,
+    MessageSquare,
     LogOut,
-    User,
     Menu,
     X,
     TrendingUp,
-    Clipboard
+    Kanban
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useState } from 'react';
 
-// Grouped navigation items for better organization
-const navGroups = {
-    core: [
-        { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-        { path: '/assessment', icon: Target, label: 'Assessment' },
-        { path: '/progress', icon: TrendingUp, label: 'Progress' },
-    ],
-    career: [
-        { path: '/roadmap', icon: MapPin, label: 'Roadmap' },
-        { path: '/jobs', icon: Briefcase, label: 'Jobs' },
-        { path: '/applications', icon: Clipboard, label: 'Applications' },
-    ],
-    tools: [
-        { path: '/learning', icon: GraduationCap, label: 'Learning' },
-        { path: '/chat', icon: MessageCircle, label: 'AI Chat' },
-    ]
-};
+const navGroups = [
+    {
+        title: 'Workspace',
+        items: [
+            { path: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
+            { path: '/assessment', icon: Target, label: 'Skills' },
+            { path: '/progress', icon: TrendingUp, label: 'Progress' },
+        ]
+    },
+    {
+        title: 'Career',
+        items: [
+            { path: '/roadmap', icon: Compass, label: 'Roadmap' },
+            { path: '/jobs', icon: Briefcase, label: 'Jobs' },
+            { path: '/applications', icon: Kanban, label: 'Tracker' },
+        ]
+    },
+    {
+        title: 'Coaching',
+        items: [
+            { path: '/learning', icon: GraduationCap, label: 'Learning' },
+            { path: '/chat', icon: MessageSquare, label: 'Advisor' },
+        ]
+    }
+];
 
-// Flatten for easy iteration
-const allNavItems = [...navGroups.core, ...navGroups.career, ...navGroups.tools];
+const flatNavItems = navGroups.flatMap((g) => g.items);
 
 export default function Navbar() {
     const { user, logout } = useAuth();
@@ -45,151 +50,115 @@ export default function Navbar() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const handleLogout = () => {
+        setMobileMenuOpen(false);
         logout();
         navigate('/');
     };
 
+    const firstName = user?.name?.split(' ')[0] || 'Account';
+    const initials = (user?.name || 'U')
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-[var(--color-bg-primary)]/95 border-b border-[var(--color-border-primary)] backdrop-blur-md">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-[#FAF8F4]/95 border-b border-[var(--color-border-primary)] backdrop-blur-md">
             <div className="container-max">
-                <div className="flex items-center justify-between h-16">
-                    {/* Logo */}
-                    <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-lg flex items-center justify-center"
-                            style={{ backgroundColor: 'var(--color-primary)' }}>
-                            <Target className="w-5 h-5 text-white" />
+                <div className="flex items-center justify-between h-16 gap-3">
+                    {/* Brand */}
+                    <Link
+                        to={user ? '/dashboard' : '/'}
+                        className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none"
+                    >
+                        <div
+                            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: 'var(--color-primary)' }}
+                        >
+                            <Compass className="w-4 h-4 text-white" />
                         </div>
-                        <span className="heading-4 text-gradient hidden sm:block">
+                        <span className="font-serif text-lg font-semibold tracking-tight text-[var(--color-text-primary)] whitespace-nowrap">
                             CareerAI
                         </span>
                     </Link>
 
-                    {/* Desktop Nav - Grouped */}
-                    {user && (
-                        <div className="hidden lg:flex items-center gap-6">
-                            {/* Core */}
-                            <div className="flex items-center gap-1">
-                                {navGroups.core.map((item) => {
-                                    const isActive = location.pathname === item.path;
-                                    return (
-                                        <Link
-                                            key={item.path}
-                                            to={item.path}
-                                            className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isActive
-                                                ? 'text-[var(--color-primary)]'
+                    {/* Desktop Authenticated Navigation (Compact single-row, zero overflow) */}
+                    {user ? (
+                        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 min-w-0">
+                            {flatNavItems.map((item) => {
+                                const isActive = location.pathname === item.path;
+                                const Icon = item.icon;
+                                return (
+                                    <Link
+                                        key={item.path}
+                                        to={item.path}
+                                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors ${
+                                            isActive
+                                                ? 'bg-[var(--color-primary-lighter)] text-[var(--color-primary-dark)] font-semibold'
                                                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
-                                                }`}
-                                        >
-                                            {isActive && (
-                                                <motion.div
-                                                    layoutId="navbar-indicator"
-                                                    className="absolute inset-0 rounded-lg"
-                                                    style={{ backgroundColor: 'var(--color-primary-lighter)' }}
-                                                    transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
-                                                />
-                                            )}
-                                            <item.icon className="w-4 h-4 relative z-10" />
-                                            <span className="relative z-10">{item.label}</span>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-
-                            {/* Divider */}
-                            <div className="w-px h-6 bg-[var(--color-border-primary)]" />
-
-                            {/* Career */}
-                            <div className="flex items-center gap-1">
-                                {navGroups.career.map((item) => {
-                                    const isActive = location.pathname === item.path;
-                                    return (
-                                        <Link
-                                            key={item.path}
-                                            to={item.path}
-                                            className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isActive
-                                                ? 'text-[var(--color-accent)]'
-                                                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
-                                                }`}
-                                        >
-                                            {isActive && (
-                                                <motion.div
-                                                    layoutId="navbar-indicator"
-                                                    className="absolute inset-0 bg-[var(--color-accent-light)] rounded-lg"
-                                                    transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
-                                                />
-                                            )}
-                                            <item.icon className="w-4 h-4 relative z-10" />
-                                            <span className="relative z-10">{item.label}</span>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-
-                            {/* Divider */}
-                            <div className="w-px h-6 bg-[var(--color-border-primary)]" />
-
-                            {/* Tools */}
-                            <div className="flex items-center gap-1">
-                                {navGroups.tools.map((item) => {
-                                    const isActive = location.pathname === item.path;
-                                    return (
-                                        <Link
-                                            key={item.path}
-                                            to={item.path}
-                                            className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isActive
-                                                ? 'text-[var(--color-accent)]'
-                                                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
-                                                }`}
-                                        >
-                                            {isActive && (
-                                                <motion.div
-                                                    layoutId="navbar-indicator"
-                                                    className="absolute inset-0 bg-[var(--color-accent-light)] rounded-lg"
-                                                    transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
-                                                />
-                                            )}
-                                            <item.icon className="w-4 h-4 relative z-10" />
-                                            <span className="relative z-10">{item.label}</span>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                                        }`}
+                                    >
+                                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                                        <span>{item.label}</span>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    ) : (
+                        <nav aria-label="Public" className="hidden md:flex items-center gap-6">
+                            <a href="#features" className="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+                                Features
+                            </a>
+                            <a href="#workflow" className="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+                                How it works
+                            </a>
+                            <a href="#capabilities" className="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+                                Capabilities
+                            </a>
+                        </nav>
                     )}
 
-                    {/* User Menu */}
-                    <div className="flex items-center gap-3">
+                    {/* Right Actions */}
+                    <div className="flex items-center gap-2 shrink-0">
                         {user ? (
                             <>
-                                <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
-                                    <div className="w-6 h-6 rounded-full flex items-center justify-center"
-                                        style={{ backgroundColor: 'var(--color-primary)' }}>
-                                        <User className="w-3.5 h-3.5 text-white" />
+                                <div className="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)]">
+                                    <div
+                                        className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0"
+                                        style={{ backgroundColor: 'var(--color-secondary)' }}
+                                    >
+                                        {initials}
                                     </div>
-                                    <span className="body-small font-medium text-[var(--color-text-primary)]">{user.name}</span>
+                                    <span className="text-xs font-medium text-[var(--color-text-primary)] max-w-[90px] truncate">
+                                        {firstName}
+                                    </span>
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={handleLogout}
-                                    className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] transition-all"
+                                    className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-error)] hover:bg-[var(--color-error-light)] transition-colors whitespace-nowrap"
+                                    title="Sign out"
                                 >
-                                    <LogOut className="w-4 h-4" />
-                                    <span>Logout</span>
+                                    <LogOut className="w-3.5 h-3.5" />
+                                    <span>Sign out</span>
                                 </button>
-                                {/* Mobile menu button */}
                                 <button
-                                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                    className="lg:hidden p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] transition-all"
+                                    type="button"
+                                    onClick={() => setMobileMenuOpen((prev) => !prev)}
+                                    aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                                    className="lg:hidden p-2 rounded-lg text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] transition-colors"
                                 >
                                     {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                                 </button>
                             </>
                         ) : (
-                            <div className="flex items-center gap-3">
-                                <Link to="/login" className="btn-ghost">
-                                    Login
+                            <div className="flex items-center gap-2">
+                                <Link to="/login" className="btn btn-ghost btn-small">
+                                    Sign in
                                 </Link>
-                                <Link to="/register" className="btn-primary btn-get-started">
-                                    Get Started
+                                <Link to="/register" className="btn btn-primary btn-small">
+                                    Get started
                                 </Link>
                             </div>
                         )}
@@ -197,109 +166,63 @@ export default function Navbar() {
                 </div>
             </div>
 
-            {/* Mobile Menu - Improved */}
+            {/* Mobile Drawer for Authenticated Users */}
             {user && mobileMenuOpen && (
-                <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="lg:hidden border-t border-[var(--color-border-primary)] bg-[var(--color-bg-primary)]"
-                >
-                    <div className="container-max py-4">
-                        {/* User Info Mobile */}
-                        <div className="flex items-center gap-3 px-4 py-3 mb-4 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-purple-600 flex items-center justify-center">
-                                <User className="w-5 h-5 text-white" />
+                <div className="lg:hidden border-t border-[var(--color-border-primary)] bg-[var(--color-bg-secondary)] shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto">
+                    <div className="container-max py-4 space-y-4">
+                        <div className="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-[var(--color-bg-primary)] border border-[var(--color-border-primary)]">
+                            <div
+                                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
+                                style={{ backgroundColor: 'var(--color-primary)' }}
+                            >
+                                {initials}
                             </div>
-                            <div>
-                                <p className="body-small font-medium text-[var(--color-text-primary)]">{user.name}</p>
-                                <p className="body-small text-[var(--color-text-tertiary)]">{user.email}</p>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[var(--color-text-primary)] truncate">{user.name}</p>
+                                <p className="text-xs text-[var(--color-text-tertiary)] truncate">{user.email}</p>
                             </div>
                         </div>
 
-                        {/* Core Section */}
-                        <div className="mb-4">
-                            <p className="px-4 mb-2 body-small font-semibold text-[var(--color-text-tertiary)] uppercase tracking-wider">Core</p>
-                            <div className="space-y-1">
-                                {navGroups.core.map((item) => {
-                                    const isActive = location.pathname === item.path;
-                                    return (
-                                        <Link
-                                            key={item.path}
-                                            to={item.path}
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${isActive
-                                                ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                                                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
+                        {navGroups.map((group) => (
+                            <div key={group.title}>
+                                <p className="px-3 mb-1.5 caption">{group.title}</p>
+                                <div className="space-y-1">
+                                    {group.items.map((item) => {
+                                        const isActive = location.pathname === item.path;
+                                        const Icon = item.icon;
+                                        return (
+                                            <Link
+                                                key={item.path}
+                                                to={item.path}
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                                                    isActive
+                                                        ? 'bg-[var(--color-primary-lighter)] text-[var(--color-primary-dark)] font-semibold'
+                                                        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
                                                 }`}
-                                        >
-                                            <item.icon className="w-5 h-5" />
-                                            <span>{item.label}</span>
-                                        </Link>
-                                    );
-                                })}
+                                            >
+                                                <Icon className="w-4 h-4 shrink-0" />
+                                                <span>{item.label}</span>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
                             </div>
-                        </div>
+                        ))}
 
-                        {/* Career Section */}
-                        <div className="mb-4">
-                            <p className="px-4 mb-2 body-small font-semibold text-[var(--color-text-tertiary)] uppercase tracking-wider">Career</p>
-                            <div className="space-y-1">
-                                {navGroups.career.map((item) => {
-                                    const isActive = location.pathname === item.path;
-                                    return (
-                                        <Link
-                                            key={item.path}
-                                            to={item.path}
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${isActive
-                                                ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                                                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
-                                                }`}
-                                        >
-                                            <item.icon className="w-5 h-5" />
-                                            <span>{item.label}</span>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
+                        <div className="pt-2 border-t border-[var(--color-border-primary)]">
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[var(--color-error)] hover:bg-[var(--color-error-light)] transition-colors"
+                            >
+                                <LogOut className="w-4 h-4 shrink-0" />
+                                <span>Sign out</span>
+                            </button>
                         </div>
-
-                        {/* Tools Section */}
-                        <div className="mb-4">
-                            <p className="px-4 mb-2 body-small font-semibold text-[var(--color-text-tertiary)] uppercase tracking-wider">Tools</p>
-                            <div className="space-y-1">
-                                {navGroups.tools.map((item) => {
-                                    const isActive = location.pathname === item.path;
-                                    return (
-                                        <Link
-                                            key={item.path}
-                                            to={item.path}
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${isActive
-                                                ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                                                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
-                                                }`}
-                                        >
-                                            <item.icon className="w-5 h-5" />
-                                            <span>{item.label}</span>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        {/* Logout Mobile */}
-                        <button
-                            onClick={handleLogout}
-                            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-500 hover:bg-red-500/10 transition-all"
-                        >
-                            <LogOut className="w-5 h-5" />
-                            <span>Logout</span>
-                        </button>
                     </div>
-                </motion.div>
+                </div>
             )}
-        </nav>
+        </header>
     );
 }

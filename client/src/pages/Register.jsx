@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { User, Mail, Lock, ArrowRight, AlertCircle, Target } from 'lucide-react';
+import { User, Mail, Lock, ArrowRight, AlertCircle, Compass, Eye, EyeOff, Play } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
@@ -13,9 +12,11 @@ export default function Register() {
         password: '',
         confirmPassword: ''
     });
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const { register } = useAuth();
+    const [demoLoading, setDemoLoading] = useState(false);
+    const { register, loginDemo } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -32,13 +33,12 @@ export default function Register() {
             return;
         }
 
-        // Check password complexity
         const hasUpperCase = /[A-Z]/.test(formData.password);
         const hasLowerCase = /[a-z]/.test(formData.password);
         const hasNumber = /\d/.test(formData.password);
 
         if (!hasUpperCase || !hasLowerCase || !hasNumber) {
-            setError('Password must contain at least one uppercase letter, one lowercase letter, and one number');
+            setError('Password must include at least one uppercase letter, one lowercase letter, and one number');
             return;
         }
 
@@ -48,10 +48,8 @@ export default function Register() {
             await register(formData.name, formData.email, formData.password);
             navigate('/dashboard');
         } catch (err) {
-            // Handle validation errors from backend
             if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
-                const errorMessages = err.response.data.errors.map(e => e.message).join('. ');
-                setError(errorMessages);
+                setError(err.response.data.errors.map((item) => item.message).join('. '));
             } else {
                 setError(err.response?.data?.message || 'Registration failed. Please try again.');
             }
@@ -60,83 +58,76 @@ export default function Register() {
         }
     };
 
+    const handleDemo = async () => {
+        setError('');
+        setDemoLoading(true);
+        try {
+            await loginDemo();
+            navigate('/dashboard');
+        } catch {
+            setError('Unable to launch demo workspace right now.');
+        } finally {
+            setDemoLoading(false);
+        }
+    };
+
     return (
         <div className="min-h-screen flex bg-[var(--color-bg-primary)]">
-            {/* Left Side - Branding */}
-            <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden"
-                style={{ backgroundColor: 'var(--color-secondary)' }}>
-                <div className="absolute inset-0 opacity-10">
-                    <div className="absolute top-20 right-20 w-96 h-96 rounded-full"
-                        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', filter: 'blur(60px)' }}>
-                    </div>
-                    <div className="absolute bottom-20 left-20 w-80 h-80 rounded-full"
-                        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', filter: 'blur(60px)' }}>
-                    </div>
-                </div>
-
-                <div className="relative z-10 flex flex-col justify-center px-16 text-white w-full">
-                    <Link to="/" className="flex items-center gap-3 mb-16">
-                        <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                            <Target className="w-7 h-7 text-white" />
+            {/* Left Side - Editorial Brand Panel */}
+            <div
+                className="hidden lg:flex lg:w-1/2 relative overflow-hidden"
+                style={{ backgroundColor: 'var(--color-secondary)' }}
+            >
+                <div className="relative z-10 flex flex-col justify-center px-16 text-white max-w-xl">
+                    <Link to="/" className="inline-flex items-center gap-3 mb-12">
+                        <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+                            <Compass className="w-6 h-6 text-white" />
                         </div>
-                        <span className="heading-3 text-white">CareerAI</span>
+                        <span className="font-serif text-2xl font-semibold text-white">CareerAI</span>
                     </Link>
 
-                    <h1 className="heading-1 mb-6 text-white">
-                        Start Your Journey
+                    <h1 className="heading-1 mb-5 text-white">
+                        Build your roadmap.
                     </h1>
-                    <p className="body-large text-white/90 max-w-md leading-relaxed">
-                        Join thousands of professionals using AI to navigate their career paths. Create your account and get personalized insights in minutes.
+                    <p className="body-large text-white/90">
+                        Create your workspace to benchmark your skills, uncover growth priorities, and organize every role you target.
                     </p>
                 </div>
             </div>
 
             {/* Right Side - Form */}
-            <div className="flex-1 flex items-center justify-center p-8">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="w-full max-w-md"
-                >
-                    {/* Mobile Logo */}
-                    <Link to="/" className="flex lg:hidden items-center gap-3 mb-8 justify-center">
-                        <div className="w-10 h-10 rounded-lg flex items-center justify-center"
-                            style={{ backgroundColor: 'var(--color-secondary)' }}>
-                            <Target className="w-6 h-6 text-white" />
+            <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+                <div className="w-full max-w-md">
+                    <Link to="/" className="flex lg:hidden items-center gap-2.5 mb-8 justify-center">
+                        <div
+                            className="w-9 h-9 rounded-lg flex items-center justify-center"
+                            style={{ backgroundColor: 'var(--color-secondary)' }}
+                        >
+                            <Compass className="w-5 h-5 text-white" />
                         </div>
-                        <span className="heading-4 text-gradient-secondary">CareerAI</span>
+                        <span className="font-serif text-xl font-semibold text-[var(--color-text-primary)]">CareerAI</span>
                     </Link>
 
-                    <div className="mb-8">
-                        <h2 className="heading-2 mb-3">Create Account</h2>
-                        <p className="body">
-                            Start your AI-powered career journey today
-                        </p>
+                    <div className="mb-7">
+                        <h2 className="heading-2 mb-2">Create account</h2>
+                        <p className="body">Start your career readiness workspace in under a minute.</p>
                     </div>
 
                     {error && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            className="flex items-start gap-3 p-4 mb-6 rounded-lg"
-                            style={{
-                                backgroundColor: 'var(--color-error-light)',
-                                border: '1px solid var(--color-error)'
-                            }}
+                        <div
+                            role="alert"
+                            className="flex items-start gap-3 p-3.5 mb-5 rounded-xl bg-[var(--color-error-light)] border border-[var(--color-error)]/35"
                         >
-                            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5"
-                                style={{ color: 'var(--color-error)' }} />
-                            <p className="body-small" style={{ color: 'var(--color-error)' }}>
-                                {error}
-                            </p>
-                        </motion.div>
+                            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-[var(--color-error)]" />
+                            <p className="body-small text-[var(--color-error)] font-medium">{error}</p>
+                        </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                    <form onSubmit={handleSubmit} className="space-y-4">
                         <Input
-                            label="Full Name"
+                            label="Full name"
                             type="text"
-                            placeholder="John Doe"
+                            placeholder="Jordan Taylor"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             required
@@ -144,9 +135,9 @@ export default function Register() {
                         />
 
                         <Input
-                            label="Email Address"
+                            label="Email address"
                             type="email"
-                            placeholder="name@example.com"
+                            placeholder="you@company.com"
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             required
@@ -154,20 +145,31 @@ export default function Register() {
                             icon={Mail}
                         />
 
-                        <Input
-                            label="Password"
-                            type="password"
-                            placeholder="Min. 8 characters (A-Z, a-z, 0-9)"
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                            required
-                            autoComplete="new-password"
-                            icon={Lock}
-                        />
+                        <div className="relative">
+                            <Input
+                                label="Password"
+                                type={showPassword ? 'text' : 'password'}
+                                placeholder="Min. 8 chars (A-Z, a-z, 0-9)"
+                                value={formData.password}
+                                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                required
+                                autoComplete="new-password"
+                                icon={Lock}
+                                className="pr-11"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                className="absolute right-3 top-[38px] p-1 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)]"
+                            >
+                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                        </div>
 
                         <Input
-                            label="Confirm Password"
-                            type="password"
+                            label="Confirm password"
+                            type={showPassword ? 'text' : 'password'}
                             placeholder="Re-enter password"
                             value={formData.confirmPassword}
                             onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
@@ -176,7 +178,7 @@ export default function Register() {
                             icon={Lock}
                         />
 
-                        <div className="pt-2">
+                        <div className="pt-2 space-y-3">
                             <Button
                                 type="submit"
                                 className="w-full"
@@ -187,26 +189,28 @@ export default function Register() {
                             >
                                 Create Account
                             </Button>
+
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                className="w-full"
+                                loading={demoLoading}
+                                size="lg"
+                                icon={Play}
+                                onClick={handleDemo}
+                            >
+                                Try Live Demo First
+                            </Button>
                         </div>
                     </form>
 
-                    <div className="mt-8">
-                        <p className="body text-center">
-                            Already have an account?{' '}
-                            <Link to="/login" className="font-semibold"
-                                style={{ color: 'var(--color-secondary)' }}>
-                                Sign in
-                            </Link>
-                        </p>
-                    </div>
-
-                    <p className="text-center body-small mt-6" style={{ color: 'var(--color-text-tertiary)' }}>
-                        By registering, you agree to our{' '}
-                        <a href="#" className="underline hover:no-underline">Terms of Service</a>
-                        {' '}and{' '}
-                        <a href="#" className="underline hover:no-underline">Privacy Policy</a>.
+                    <p className="body text-center mt-7">
+                        Already have an account?{' '}
+                        <Link to="/login" className="font-semibold text-[var(--color-secondary)] hover:underline">
+                            Sign in
+                        </Link>
                     </p>
-                </motion.div>
+                </div>
             </div>
         </div>
     );

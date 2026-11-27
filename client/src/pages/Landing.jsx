@@ -1,386 +1,366 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-    Sparkles,
     Target,
-    TrendingUp,
-    Brain,
-    Zap,
+    Compass,
+    Briefcase,
+    GraduationCap,
     ArrowRight,
-    CheckCircle,
-    BarChart3,
-    Rocket,
-    Users,
-    Award
+    CheckCircle2,
+    TrendingUp,
+    Kanban,
+    Play
 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 
 const features = [
     {
-        icon: Brain,
-        title: 'AI-Powered Analysis',
-        description: 'Deep insights into your career trajectory using advanced machine learning',
-        color: 'var(--color-primary)'
-    },
-    {
         icon: Target,
-        title: 'Skill Gap Identification',
-        description: 'Pinpoint exactly what skills you need to reach your next milestone',
-        color: 'var(--color-secondary)'
+        title: 'Skill Gap Diagnostics',
+        description: 'Benchmark your current proficiency against your target role and pinpoint the exact competencies holding back your next promotion.',
+        accent: 'var(--color-primary)',
+        bg: 'var(--color-primary-lighter)'
     },
     {
-        icon: TrendingUp,
-        title: 'Career Roadmapping',
-        description: 'Clear, actionable steps tailored to your unique career path',
-        color: 'var(--color-accent)'
+        icon: Compass,
+        title: 'Role Transition Roadmaps',
+        description: 'Turn ambiguous career ambitions into phased milestones, required skill checklists, and realistic timelines.',
+        accent: 'var(--color-secondary)',
+        bg: 'var(--color-secondary-lighter)'
     },
     {
-        icon: Zap,
-        title: 'Smart Job Matching',
-        description: 'Discover opportunities that align perfectly with your profile',
-        color: 'var(--color-primary)'
+        icon: Briefcase,
+        title: 'Curated Role Matching',
+        description: 'Search live openings and rank roles by profile fit so you focus applications where your strengths stand out.',
+        accent: 'var(--color-sand)',
+        bg: 'var(--color-sand-light)'
+    },
+    {
+        icon: Kanban,
+        title: 'Application Pipeline & Goals',
+        description: 'Track interviews from Saved to Offer, monitor skill velocity over time, and export clean PDF progress reports.',
+        accent: 'var(--color-primary)',
+        bg: 'var(--color-primary-lighter)'
     }
 ];
 
-const stats = [
-    { value: '95%', label: 'Success Rate', icon: Award },
-    { value: '10k+', label: 'Professionals Helped', icon: Users },
-    { value: '50+', label: 'Career Paths', icon: Rocket },
+const workflowSteps = [
+    {
+        step: '01',
+        title: 'Map your baseline profile',
+        description: 'Enter your current role, target position, work preference, and skill proficiency ratings in under two minutes.',
+        color: 'var(--color-primary)'
+    },
+    {
+        step: '02',
+        title: 'Generate your personalized plan',
+        description: 'Receive a readiness score, prioritized skill gaps, tailored learning curriculum, and ranked job matches.',
+        color: 'var(--color-secondary)'
+    },
+    {
+        step: '03',
+        title: 'Execute and measure weekly progress',
+        description: 'Track skill goals, update interview stages on your Kanban board, and consult your career advisor whenever you pivot.',
+        color: 'var(--color-sand)'
+    }
 ];
 
-const benefits = [
-    'Personalized AI career coaching',
-    'Real-time job market insights',
-    'Skill-based learning paths',
-    'Interview preparation support',
-    'Salary negotiation guidance',
-    'Professional network building'
+const capabilities = [
+    'Role-calibrated readiness score & skill radar',
+    'Prioritized gap analysis with concrete timeframes',
+    'Step-by-step career transition milestones',
+    'Live job search paired with profile fit scoring',
+    'Structured course curriculum & weekly study habits',
+    'Kanban application tracker & PDF progress exports'
 ];
 
 export default function Landing() {
+    const { loginDemo } = useAuth();
+    const navigate = useNavigate();
+    const [demoLoading, setDemoLoading] = useState(false);
+
+    const handleTryDemo = async () => {
+        setDemoLoading(true);
+        try {
+            await loginDemo();
+            toast.success('Welcome to the live demo workspace');
+            navigate('/dashboard');
+        } catch (err) {
+            toast.error('Could not launch demo right now. Please sign in or create an account.');
+        } finally {
+            setDemoLoading(false);
+        }
+    };
+
     return (
-        <div className="min-h-screen bg-[var(--color-bg-primary)] relative overflow-hidden">
-            {/* Subtle Background Elements */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-30">
-                {/* Organic shapes */}
-                <div className="absolute top-20 right-10 w-96 h-96 rounded-full"
-                    style={{
-                        background: 'radial-gradient(circle, var(--color-primary-lighter) 0%, transparent 70%)',
-                        filter: 'blur(60px)'
-                    }}>
-                </div>
-                <div className="absolute bottom-40 left-20 w-80 h-80 rounded-full"
-                    style={{
-                        background: 'radial-gradient(circle, var(--color-secondary-lighter) 0%, transparent 70%)',
-                        filter: 'blur(60px)'
-                    }}>
-                </div>
-            </div>
+        <div className="min-h-screen bg-[var(--color-bg-primary)] text-[var(--color-text-primary)]">
+            <Navbar />
 
-            <div className="relative z-10">
-                <Navbar />
+            {/* Hero Section */}
+            <section className="pt-28 pb-20 md:pt-36 md:pb-24 px-4">
+                <div className="container-max">
+                    <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+                        {/* Left Editorial Copy */}
+                        <div className="lg:col-span-6">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)] mb-6">
+                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--color-secondary)' }} />
+                                <span className="text-xs font-semibold tracking-wide text-[var(--color-text-secondary)]">
+                                    Career Strategy Workspace
+                                </span>
+                            </div>
 
-                {/* Hero Section - Editorial Layout */}
-                <section className="pt-32 pb-24 px-4">
-                    <div className="max-w-7xl mx-auto">
-                        <div className="grid lg:grid-cols-2 gap-16 items-center">
-                            {/* Left Content */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.6 }}
-                            >
-                                {/* Badge */}
-                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--color-primary-lighter)] border border-[var(--color-primary-light)] mb-8">
-                                    <Sparkles className="w-4 h-4" style={{ color: 'var(--color-primary)' }} />
-                                    <span className="caption" style={{ color: 'var(--color-primary-dark)' }}>
-                                        AI-Powered Career Guidance
-                                    </span>
-                                </div>
+                            <h1 className="heading-1 mb-5">
+                                Plan your next career move with{' '}
+                                <span className="text-[var(--color-primary)]">clarity.</span>
+                            </h1>
 
-                                {/* Headline - Editorial Style */}
-                                <h1 className="heading-1 mb-6">
-                                    Navigate Your Career with{' '}
-                                    <span className="text-gradient">Intelligence</span>
-                                </h1>
-
-                                {/* Subheadline */}
-                                <p className="body-large mb-10 max-w-xl">
-                                    Get personalized career insights, identify skill gaps, and discover your perfect career path with AI-powered analysis.
-                                </p>
-
-                                {/* CTA Buttons */}
-                                <div className="flex flex-wrap gap-4 mb-12">
-                                    <Link to="/register">
-                                        <Button size="lg" icon={ArrowRight} iconPosition="right">
-                                            Start Free Analysis
-                                        </Button>
-                                    </Link>
-                                    <Link to="/login">
-                                        <Button variant="outline" size="lg">
-                                            Sign In
-                                        </Button>
-                                    </Link>
-                                </div>
-
-                                {/* Stats */}
-                                <div className="flex flex-wrap gap-6">
-                                    {stats.map((stat, index) => (
-                                        <motion.div
-                                            key={index}
-                                            initial={{ opacity: 0, y: 10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: 0.3 + index * 0.1 }}
-                                            className="flex items-center gap-3"
-                                        >
-                                            <div className="w-12 h-12 rounded-lg flex items-center justify-center"
-                                                style={{ backgroundColor: 'var(--color-primary-lighter)' }}>
-                                                <stat.icon className="w-6 h-6" style={{ color: 'var(--color-primary)' }} />
-                                            </div>
-                                            <div>
-                                                <div className="heading-4">{stat.value}</div>
-                                                <div className="caption" style={{ color: 'var(--color-text-secondary)' }}>
-                                                    {stat.label}
-                                                </div>
-                                            </div>
-                                        </motion.div>
-                                    ))}
-                                </div>
-                            </motion.div>
-
-                            {/* Right Visual */}
-                            <motion.div
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 0.6, delay: 0.2 }}
-                                className="relative"
-                            >
-                                {/* Main Card */}
-                                <div className="card p-8 relative">
-                                    <div className="flex items-center gap-3 mb-6">
-                                        <div className="w-14 h-14 rounded-xl flex items-center justify-center"
-                                            style={{ backgroundColor: 'var(--color-primary)' }}>
-                                            <Brain className="w-7 h-7 text-white" />
-                                        </div>
-                                        <div>
-                                            <div className="heading-5">AI Career Analysis</div>
-                                            <div className="body-small">Processing your profile...</div>
-                                        </div>
-                                    </div>
-                                    <div className="space-y-3">
-                                        {[75, 60, 85].map((width, i) => (
-                                            <div key={i}>
-                                                <div className="progress-container">
-                                                    <motion.div
-                                                        className="progress-bar"
-                                                        initial={{ width: 0 }}
-                                                        animate={{ width: `${width}%` }}
-                                                        transition={{ delay: 0.5 + i * 0.2, duration: 0.8 }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Floating Badge */}
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.8 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: 0.8 }}
-                                    className="absolute -top-6 -right-6 card p-4 shadow-lg"
-                                    style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-                                >
-                                    <div className="text-3xl font-bold" style={{ color: 'var(--color-primary)' }}>95%</div>
-                                    <div className="caption">Success Rate</div>
-                                </motion.div>
-                            </motion.div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Features Section */}
-                <section className="py-24 px-4" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
-                    <div className="max-w-7xl mx-auto">
-                        <div className="text-center mb-16">
-                            <h2 className="heading-2 mb-4">
-                                Everything You Need to Succeed
-                            </h2>
-                            <p className="body-large max-w-2xl mx-auto">
-                                Four specialized AI agents working together to analyze your profile and guide your career
+                            <p className="body-large mb-8 max-w-xl">
+                                Benchmark your skills against real role expectations, build a concrete transition roadmap, match with relevant openings, and track every interview in one calm workspace.
                             </p>
-                        </div>
 
-                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                            {features.map((feature, index) => (
-                                <motion.div
-                                    key={feature.title}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.1 }}
-                                >
-                                    <div className="card-interactive h-full">
-                                        <div className="w-14 h-14 rounded-xl flex items-center justify-center mb-6"
-                                            style={{ backgroundColor: `${feature.color}15` }}>
-                                            <feature.icon className="w-7 h-7" style={{ color: feature.color }} />
-                                        </div>
-                                        <h3 className="heading-5 mb-3">
-                                            {feature.title}
-                                        </h3>
-                                        <p className="body">
-                                            {feature.description}
-                                        </p>
-                                    </div>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-
-                {/* How It Works */}
-                <section className="py-24 px-4">
-                    <div className="max-w-4xl mx-auto">
-                        <div className="text-center mb-16">
-                            <h2 className="heading-2 mb-4">
-                                Simple, Powerful Process
-                            </h2>
-                            <p className="body-large">
-                                Get actionable career insights in three straightforward steps
-                            </p>
-                        </div>
-
-                        <div className="space-y-12">
-                            {[
-                                {
-                                    step: '01',
-                                    title: 'Complete Your Profile',
-                                    description: 'Share your skills, experience, and career aspirations with our platform',
-                                    color: 'var(--color-primary)'
-                                },
-                                {
-                                    step: '02',
-                                    title: 'AI Analyzes Your Data',
-                                    description: 'Our specialized agents evaluate your profile against current market trends',
-                                    color: 'var(--color-secondary)'
-                                },
-                                {
-                                    step: '03',
-                                    title: 'Receive Your Plan',
-                                    description: 'Get personalized recommendations and clear next steps for your career',
-                                    color: 'var(--color-accent)'
-                                }
-                            ].map((item, index) => (
-                                <motion.div
-                                    key={item.step}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    whileInView={{ opacity: 1, x: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.15 }}
-                                    className="flex gap-8 items-start"
-                                >
-                                    <div className="flex-shrink-0 w-20 h-20 rounded-2xl flex items-center justify-center font-display text-3xl font-bold text-white"
-                                        style={{ backgroundColor: item.color }}>
-                                        {item.step}
-                                    </div>
-                                    <div className="flex-1 pt-2">
-                                        <h3 className="heading-3 mb-2">{item.title}</h3>
-                                        <p className="body-large">{item.description}</p>
-                                    </div>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-
-                {/* Benefits Section */}
-                <section className="py-24 px-4" style={{ backgroundColor: 'var(--color-secondary)' }}>
-                    <div className="max-w-7xl mx-auto">
-                        <div className="grid lg:grid-cols-2 gap-16 items-center">
-                            <div>
-                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 border border-white/30 mb-6">
-                                    <BarChart3 className="w-4 h-4 text-white" />
-                                    <span className="caption text-white">Comprehensive Analysis</span>
-                                </div>
-                                <h2 className="heading-2 mb-6 text-white">
-                                    Accelerate Your Career Growth
-                                </h2>
-                                <p className="body-large mb-8 text-white/90">
-                                    Our AI analyzes your profile, identifies opportunities, and creates a personalized action plan to help you reach your goals faster.
-                                </p>
+                            <div className="flex flex-wrap items-center gap-3 mb-8">
                                 <Link to="/register">
-                                    <Button size="lg" variant="outline"
-                                        className="bg-white text-[var(--color-secondary)] border-white hover:bg-white/90">
-                                        Get Started Free
+                                    <Button size="lg" icon={ArrowRight} iconPosition="right">
+                                        Start Free
                                     </Button>
+                                </Link>
+                                <Button
+                                    variant="secondary"
+                                    size="lg"
+                                    icon={Play}
+                                    loading={demoLoading}
+                                    onClick={handleTryDemo}
+                                >
+                                    Try Live Demo
+                                </Button>
+                                <Link to="/login" className="btn btn-ghost">
+                                    Sign in
                                 </Link>
                             </div>
 
-                            <div className="space-y-4">
-                                {benefits.map((benefit, index) => (
-                                    <motion.div
-                                        key={index}
-                                        initial={{ opacity: 0, x: 20 }}
-                                        whileInView={{ opacity: 1, x: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ delay: index * 0.05 }}
-                                        className="flex items-center gap-4 p-5 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20"
-                                    >
-                                        <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                                            style={{ backgroundColor: 'var(--color-accent)' }}>
-                                            <CheckCircle className="w-5 h-5 text-white" />
+                            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[var(--color-border-primary)] max-w-lg">
+                                <div>
+                                    <p className="font-serif text-xl font-semibold text-[var(--color-text-primary)]">6 Tools</p>
+                                    <p className="text-xs text-[var(--color-text-tertiary)]">Unified workspace</p>
+                                </div>
+                                <div>
+                                    <p className="font-serif text-xl font-semibold text-[var(--color-text-primary)]">Live Jobs</p>
+                                    <p className="text-xs text-[var(--color-text-tertiary)]">Fit-ranked listings</p>
+                                </div>
+                                <div>
+                                    <p className="font-serif text-xl font-semibold text-[var(--color-text-primary)]">PDF Export</p>
+                                    <p className="text-xs text-[var(--color-text-tertiary)]">Progress reports</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Right Authentic Product Preview Card */}
+                        <div className="lg:col-span-6">
+                            <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)] rounded-2xl p-6 md:p-7 shadow-[var(--shadow-lg)]">
+                                <div className="flex items-center justify-between gap-4 pb-5 mb-5 border-b border-[var(--color-border-secondary)]">
+                                    <div>
+                                        <p className="caption mb-1">Career Readiness Snapshot</p>
+                                        <h2 className="heading-4">Full-Stack → Senior Staff Engineer</h2>
+                                    </div>
+                                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--color-success-light)] border border-[var(--color-secondary)]/20 shrink-0">
+                                        <TrendingUp className="w-4 h-4 text-[var(--color-secondary)]" />
+                                        <span className="text-sm font-bold text-[var(--color-secondary-dark)]">76 / 100</span>
+                                    </div>
+                                </div>
+
+                                {/* Labeled Skill Benchmarks */}
+                                <div className="space-y-4 mb-6">
+                                    {[
+                                        { label: 'TypeScript & React Architecture', value: 84, status: 'Strong', color: 'var(--color-secondary)' },
+                                        { label: 'Distributed System Design', value: 64, status: 'Priority Gap', color: 'var(--color-primary)' },
+                                        { label: 'Cloud Infrastructure (AWS)', value: 58, status: 'In Progress', color: 'var(--color-sand)' },
+                                    ].map((item) => (
+                                        <div key={item.label}>
+                                            <div className="flex items-center justify-between text-xs mb-1.5">
+                                                <span className="font-medium text-[var(--color-text-primary)]">{item.label}</span>
+                                                <span className="text-[var(--color-text-tertiary)] font-medium">
+                                                    {item.value}% · {item.status}
+                                                </span>
+                                            </div>
+                                            <div className="progress-container">
+                                                <div
+                                                    className="h-full rounded-full"
+                                                    style={{ width: `${item.value}%`, backgroundColor: item.color }}
+                                                />
+                                            </div>
                                         </div>
-                                        <span className="body font-medium text-white">{benefit}</span>
-                                    </motion.div>
-                                ))}
+                                    ))}
+                                </div>
+
+                                {/* Mini Pipeline Summary */}
+                                <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-[var(--color-bg-primary)] border border-[var(--color-border-secondary)]">
+                                    <div>
+                                        <p className="text-[11px] font-medium text-[var(--color-text-tertiary)]">Active Goals</p>
+                                        <p className="text-base font-bold text-[var(--color-text-primary)] mt-0.5">2 on track</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-[11px] font-medium text-[var(--color-text-tertiary)]">Interviews</p>
+                                        <p className="text-base font-bold text-[var(--color-secondary)] mt-0.5">1 scheduled</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-[11px] font-medium text-[var(--color-text-tertiary)]">Next Step</p>
+                                        <p className="text-base font-bold text-[var(--color-primary)] mt-0.5">System Design</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                {/* Final CTA */}
-                <section className="py-24 px-4">
-                    <div className="max-w-5xl mx-auto">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            viewport={{ once: true }}
-                            className="card p-16 text-center relative overflow-hidden"
-                            style={{
-                                background: `linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%)`,
-                                border: 'none'
-                            }}
-                        >
-                            <div className="relative z-10">
-                                <h2 className="heading-1 mb-6 text-white">
-                                    Ready to Take Control?
-                                </h2>
-                                <p className="body-large mb-10 max-w-2xl mx-auto text-white/95">
-                                    Join thousands of professionals using AI to navigate their career paths more effectively.
-                                </p>
-                                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                    <Link to="/register">
-                                        <Button size="lg"
-                                            className="bg-white text-[var(--color-primary)] hover:bg-white/90 border-none">
-                                            Start Free Analysis
-                                        </Button>
-                                    </Link>
-                                    <Link to="/login">
-                                        <Button variant="outline" size="lg"
-                                            className="bg-transparent text-white border-white hover:bg-white hover:text-[var(--color-primary)]">
-                                            Sign In
-                                        </Button>
-                                    </Link>
+            {/* Features Grid */}
+            <section id="features" className="py-20 px-4 bg-[var(--color-bg-secondary)] border-y border-[var(--color-border-primary)]">
+                <div className="container-max">
+                    <div className="max-w-2xl mb-12">
+                        <p className="caption mb-2 text-[var(--color-primary)]">Workspace Modules</p>
+                        <h2 className="heading-2 mb-3">
+                            Every tool needed from self-assessment to signed offer
+                        </h2>
+                        <p className="body-large">
+                            Stop scattering career notes across spreadsheets, bookmarks, and chat threads. Keep your growth plan connected end-to-end.
+                        </p>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {features.map((feature) => {
+                            const Icon = feature.icon;
+                            return (
+                                <div key={feature.title} className="card flex flex-col">
+                                    <div
+                                        className="w-11 h-11 rounded-xl flex items-center justify-center mb-5"
+                                        style={{ backgroundColor: feature.bg }}
+                                    >
+                                        <Icon className="w-5 h-5" style={{ color: feature.accent }} />
+                                    </div>
+                                    <h3 className="heading-4 mb-2">{feature.title}</h3>
+                                    <p className="body-small">{feature.description}</p>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            {/* How It Works */}
+            <section id="workflow" className="py-20 px-4">
+                <div className="max-w-4xl mx-auto">
+                    <div className="text-center mb-14">
+                        <p className="caption mb-2 text-[var(--color-secondary)]">Workflow</p>
+                        <h2 className="heading-2 mb-3">From profile to action plan in three steps</h2>
+                        <p className="body-large">Structured guidance tailored to your role, experience level, and preferred work style.</p>
+                    </div>
+
+                    <div className="space-y-6">
+                        {workflowSteps.map((item) => (
+                            <div
+                                key={item.step}
+                                className="card flex flex-col sm:flex-row gap-5 sm:items-center"
+                            >
+                                <div
+                                    className="w-14 h-14 rounded-xl flex items-center justify-center font-serif text-xl font-bold text-white shrink-0"
+                                    style={{ backgroundColor: item.color }}
+                                >
+                                    {item.step}
+                                </div>
+                                <div>
+                                    <h3 className="heading-4 mb-1">{item.title}</h3>
+                                    <p className="body">{item.description}</p>
                                 </div>
                             </div>
-                        </motion.div>
+                        ))}
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <Footer />
-            </div>
+            {/* Capabilities Split Band */}
+            <section id="capabilities" className="py-20 px-4" style={{ backgroundColor: 'var(--color-secondary)' }}>
+                <div className="container-max">
+                    <div className="grid lg:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-widest text-white/80 mb-3">
+                                Built for Real Transitions
+                            </p>
+                            <h2 className="heading-2 mb-4 text-white">
+                                Turn weekly learning into measurable career momentum
+                            </h2>
+                            <p className="body-large mb-8 text-white/90">
+                                Whether you are stepping into a senior engineering track, shifting domains, or organizing an active job search, CareerAI keeps your preparation structured and accountable.
+                            </p>
+                            <div className="flex flex-wrap gap-3">
+                                <Link to="/register">
+                                    <Button
+                                        size="lg"
+                                        className="bg-white !text-[#2E5246] hover:bg-[#FAF8F4] shadow-md"
+                                    >
+                                        Create Free Account
+                                    </Button>
+                                </Link>
+                                <Button
+                                    size="lg"
+                                    variant="outline"
+                                    loading={demoLoading}
+                                    onClick={handleTryDemo}
+                                    className="bg-transparent !text-white border-white/60 hover:bg-white/15 hover:border-white"
+                                >
+                                    Explore Live Demo
+                                </Button>
+                            </div>
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 gap-3.5">
+                            {capabilities.map((item) => (
+                                <div
+                                    key={item}
+                                    className="flex items-start gap-3 p-4 rounded-xl bg-white/10 border border-white/20"
+                                >
+                                    <CheckCircle2 className="w-5 h-5 text-[#F6D399] shrink-0 mt-0.5" />
+                                    <span className="text-sm font-medium text-white leading-snug">{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Final CTA */}
+            <section className="py-20 px-4">
+                <div className="max-w-4xl mx-auto">
+                    <div className="rounded-2xl p-10 md:p-14 text-center bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)] shadow-[var(--shadow-md)]">
+                        <GraduationCap className="w-10 h-10 text-[var(--color-primary)] mx-auto mb-4" />
+                        <h2 className="heading-2 mb-3">Ready to map out your next chapter?</h2>
+                        <p className="body-large mb-8 max-w-xl mx-auto">
+                            Create your account in seconds or launch the pre-populated demo workspace to explore every feature immediately.
+                        </p>
+                        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                            <Link to="/register">
+                                <Button size="lg" icon={ArrowRight} iconPosition="right">
+                                    Start Free Account
+                                </Button>
+                            </Link>
+                            <Button
+                                variant="secondary"
+                                size="lg"
+                                icon={Play}
+                                loading={demoLoading}
+                                onClick={handleTryDemo}
+                            >
+                                Try Live Demo
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <Footer />
         </div>
     );
 }

@@ -1,156 +1,202 @@
 import axios from 'axios';
 
+const DEFAULT_FREE_MODELS = [
+    'openrouter/free',
+    'nvidia/nemotron-3.5-lightning:free',
+    'google/gemma-4-26b-a4b-it:free',
+    'nvidia/nemotron-3.5-super-vl:free',
+    'nvidia/nemotron-3-ultra-550b-a55b:free',
+];
+
+const DEPRECATED_MODELS = new Set([
+    'nvidia/nemotron-3-super-120b-a12b:free',
+    'meta-llama/llama-3.2-3b-instruct:free',
+    'google/gemini-2.0-flash-exp:free',
+    'deepseek/deepseek-r1:free',
+]);
+
+function isAllowedFreeModel(model) {
+    if (!model || typeof model !== 'string') return false;
+    const trimmed = model.trim();
+    if (!trimmed || DEPRECATED_MODELS.has(trimmed)) return false;
+    return trimmed === 'openrouter/free' || trimmed.endsWith(':free');
+}
+
+function needsReasoningDisable(model) {
+    return (
+        model === 'openrouter/free' ||
+        model.includes('nemotron') ||
+        model.includes('reasoning') ||
+        model.includes('flint')
+    );
+}
+
+function extractTextContent(choiceMessage) {
+    if (!choiceMessage) return '';
+    const { content } = choiceMessage;
+    if (typeof content === 'string') return content.trim();
+    if (Array.isArray(content)) {
+        return content
+            .map((part) => (typeof part === 'string' ? part : part?.text || ''))
+            .join('')
+            .trim();
+    }
+    return '';
+}
+
+function parseJsonWithRepair(rawText) {
+    let cleaned = rawText
+        .replace(/```json\s*/gi, '')
+        .replace(/```\s*/g, '')
+        .trim();
+
+    try {
+        return JSON.parse(cleaned);
+    } catch {
+        cleaned = cleaned.replace(/,(\s*[}\]])/g, '$1');
+        const match = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+        if (match) {
+            const candidate = match[0].replace(/,(\s*[}\]])/g, '$1');
+            return JSON.parse(candidate);
+        }
+        throw new Error('Response did not contain valid JSON');
+    }
+}
+
 class OpenRouterService {
     constructor() {
         this.baseURL = 'https://openrouter.ai/api/v1';
     }
 
-    // Lazy-load API key to ensure dotenv is loaded first
     get apiKey() {
         return process.env.OPENROUTER_API_KEY;
     }
 
-    get chatModel() {
-        return process.env.OPENROUTER_MODEL_CHAT || process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3-super-120b-a12b:free';
+    get referer() {
+        return process.env.FRONTEND_URL || 'https://career.pusriananda.site';
     }
 
-    get jsonModel() {
-        return process.env.OPENROUTER_MODEL_JSON || process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3-super-120b-a12b:free';
+    getCandidateModels(preferredEnvVar) {
+        const candidates = [];
+        const envChoices = [
+            preferredEnvVar ? process.env[preferredEnvVar] : null,
+            process.env.OPENROUTER_MODEL,
+            ...DEFAULT_FREE_MODELS,
+        ];
+
+        for (const candidate of envChoices) {
+            if (isAllowedFreeModel(candidate) && !candidates.includes(candidate.trim())) {
+                candidates.push(candidate.trim());
+            }
+        }
+        return candidates;
     }
 
-    // Backward compatibility
-    get model() {
-        return this.chatModel;
+    async requestCompletion({ messages, maxTokens = 1200, temperature = 0.6, preferredEnvVar = null, expectJSON = false }) {
+        if (!this.apiKey) {
+            throw new Error('OPENROUTER_API_KEY is not configured');
+        }
+
+        const models = this.getCandidateModels(preferredEnvVar);
+        let lastError = null;
+
+        for (const model of models) {
+            try {
+                const payload = {
+                    model,
+                    messages,
+                    max_tokens: maxTokens,
+                    temperature,
+                };
+
+                if (needsReasoningDisable(model)) {
+                    payload.reasoning = { effort: 'none' };
+                }
+
+                const response = await axios.post(
+                    `${this.baseURL}/chat/completions`,
+                    payload,
+                    {
+                        timeout: 22000,
+                        headers: {
+                            'Authorization': `Bearer ${this.apiKey}`,
+                            'Content-Type': 'application/json',
+                            'HTTP-Referer': this.referer,
+                            'X-Title': 'CareerAI',
+                        },
+                    }
+                );
+
+                const content = extractTextContent(response.data?.choices?.[0]?.message);
+                if (!content) {
+                    throw new Error(`Empty response from ${model}`);
+                }
+
+                if (expectJSON) {
+                    return parseJsonWithRepair(content);
+                }
+
+                return content;
+            } catch (error) {
+                const detail = error.response?.data?.error?.message || error.message;
+                console.warn(`[OpenRouter] Model ${model} failed (${error.response?.status || 'ERR'}): ${detail}`);
+                lastError = error;
+            }
+        }
+
+        console.error('[OpenRouter] All free models exhausted:', lastError?.response?.data || lastError?.message);
+        throw new Error(expectJSON ? 'Failed to generate structured AI response' : 'Failed to generate AI response');
     }
 
     async generateResponse(prompt, context = '') {
-        try {
-            const fullPrompt = context ? `${context}\n\n${prompt}` : prompt;
-
-            const response = await axios.post(
-                `${this.baseURL}/chat/completions`,
-                {
-                    model: this.model,
-                    messages: [
-                        { role: 'user', content: fullPrompt }
-                    ]
-                },
-                {
-                    headers: {
-                        'Authorization': `Bearer ${this.apiKey}`,
-                        'Content-Type': 'application/json',
-                        'HTTP-Referer': 'http://localhost:5001',
-                        'X-Title': 'AI Career Advisor'
-                    }
-                }
-            );
-
-            return response.data.choices[0].message.content;
-        } catch (error) {
-            console.error('OpenRouter API Error:', error.response?.data || error.message);
-            throw new Error('Failed to generate AI response');
+        const messages = [];
+        if (context) {
+            messages.push({ role: 'system', content: context });
         }
+        messages.push({ role: 'user', content: prompt });
+
+        return this.requestCompletion({
+            messages,
+            maxTokens: 1200,
+            temperature: 0.6,
+            preferredEnvVar: 'OPENROUTER_MODEL_CHAT',
+            expectJSON: false,
+        });
     }
 
-    async generateJSON(prompt, context = '', useGPT = false) {
-        try {
-            // Only use GPT-3.5 if explicitly requested (for Learning Path)
-            const modelToUse = useGPT ? this.jsonModel : this.chatModel;
-            console.log(`[OpenRouter] Using model for JSON: ${modelToUse} (useGPT: ${useGPT})`);
-            const jsonPrompt = `${prompt}\n\nIMPORTANT: Respond ONLY with valid JSON. No markdown, no code blocks, just pure JSON.`;
-            const fullPrompt = context ? `${context}\n\n${jsonPrompt}` : jsonPrompt;
+    async generateJSON(prompt, context = '') {
+        const systemContent = [
+            context || 'You are a helpful career intelligence engine.',
+            'CRITICAL: Output ONLY a single valid JSON object. No markdown fences, no commentary before or after the JSON.',
+        ].join('\n\n');
 
-            const response = await axios.post(
-                `${this.baseURL}/chat/completions`,
-                {
-                    model: modelToUse,
-                    messages: [
-                        { role: 'user', content: fullPrompt }
-                    ]
-                },
-                {
-                    headers: {
-                        'Authorization': `Bearer ${this.apiKey}`,
-                        'Content-Type': 'application/json',
-                        'HTTP-Referer': 'http://localhost:5001',
-                        'X-Title': 'AI Career Advisor'
-                    }
-                }
-            );
-
-            const text = response.data.choices[0].message.content;
-
-            // Clean up response - remove markdown code blocks if present
-            let cleanedText = text
-                .replace(/```json\n?/g, '')
-                .replace(/```\n?/g, '')
-                .trim();
-
-            // Try to parse JSON
-            try {
-                return JSON.parse(cleanedText);
-            } catch (parseError) {
-                console.log('[OpenRouter] Initial JSON parse failed, attempting repair...');
-
-                // Attempt to repair common JSON issues
-                // 1. Remove trailing commas
-                cleanedText = cleanedText.replace(/,(\s*[}\]])/g, '$1');
-
-                // 2. Try to find valid JSON object/array
-                const jsonMatch = cleanedText.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
-                if (jsonMatch) {
-                    try {
-                        return JSON.parse(jsonMatch[0]);
-                    } catch (e) {
-                        console.error('[OpenRouter] JSON repair failed');
-                    }
-                }
-
-                // 3. Last resort: try to extract partial valid JSON
-                console.error('[OpenRouter] Could not parse JSON response:', cleanedText.substring(0, 500));
-                throw new Error('Failed to generate structured AI response');
-            }
-        } catch (error) {
-            console.error('OpenRouter JSON Error:', error.response?.data || error.message);
-            throw new Error('Failed to generate structured AI response');
-        }
+        return this.requestCompletion({
+            messages: [
+                { role: 'system', content: systemContent },
+                { role: 'user', content: prompt },
+            ],
+            maxTokens: 1600,
+            temperature: 0.35,
+            preferredEnvVar: 'OPENROUTER_MODEL_JSON',
+            expectJSON: true,
+        });
     }
 
     async chat(messages) {
-        try {
-            // Clean messages - only keep role and content
-            const cleanMessages = messages.map(msg => ({
+        const cleanMessages = messages
+            .filter((msg) => msg && msg.role && typeof msg.content === 'string' && msg.content.trim())
+            .map((msg) => ({
                 role: msg.role,
-                content: msg.content
+                content: msg.content,
             }));
 
-            console.log('OpenRouter Request - API Key exists:', !!this.apiKey);
-            console.log('OpenRouter Request - Model:', this.model);
-
-            const response = await axios.post(
-                `${this.baseURL}/chat/completions`,
-                {
-                    model: this.model,
-                    messages: cleanMessages
-                },
-                {
-                    headers: {
-                        'Authorization': `Bearer ${this.apiKey}`,
-                        'Content-Type': 'application/json',
-                        'HTTP-Referer': 'http://localhost:5001',
-                        'X-Title': 'AI Career Advisor'
-                    }
-                }
-            );
-
-            const choice = response.data?.choices?.[0]?.message;
-            const content = choice?.content || choice?.reasoning || 'No content generated.';
-            console.log('OpenRouter Response Content Length:', content.length);
-            return content;
-        } catch (error) {
-            console.error('OpenRouter Chat Error:', error.response?.data || error.message);
-            throw new Error('Failed to generate chat response');
-        }
+        return this.requestCompletion({
+            messages: cleanMessages,
+            maxTokens: 1100,
+            temperature: 0.65,
+            preferredEnvVar: 'OPENROUTER_MODEL_CHAT',
+            expectJSON: false,
+        });
     }
 }
 

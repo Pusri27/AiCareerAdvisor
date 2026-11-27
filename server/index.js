@@ -26,7 +26,8 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+            fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
             scriptSrc: ["'self'"],
             imgSrc: ["'self'", "data:", "https:"],
         },
@@ -39,16 +40,22 @@ const allowedOrigins = [
     'http://localhost:3000',
     'http://localhost:5173',
     'https://ai-career-advisor.vercel.app',
+    'https://ai-career-advisor-opal.vercel.app',
+    'https://career.pusriananda.site',
     process.env.FRONTEND_URL
 ].filter(Boolean);
 
 app.use(cors({
     origin: function (origin, callback) {
-        // Allow requests with no origin (mobile apps, Postman, etc.)
+        // Allow requests with no origin (same-origin, mobile apps, curl, etc.)
         if (!origin) return callback(null, true);
 
-        // Check if origin is in allowed list or is a Vercel preview deployment
-        if (allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+        // Allow listed origins, Vercel preview deployments, and pusriananda.site subdomains
+        if (
+            allowedOrigins.includes(origin) ||
+            /\.vercel\.app$/.test(origin) ||
+            /^https:\/\/([a-z0-9-]+\.)?pusriananda\.site$/.test(origin)
+        ) {
             callback(null, true);
         } else {
             callback(new Error('Not allowed by CORS'));
@@ -102,15 +109,10 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`
-🚀 AI Career Advisor API Server
-================================
-📡 Port: ${PORT}
-🌍 Environment: ${process.env.NODE_ENV || 'development'}
-⏰ Started: ${new Date().toLocaleString()}
-🔒 Security: Enabled (Helmet + Selective Rate Limiting)
-  `);
-});
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`CareerAI API running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
+    });
+}
 
 export default app;

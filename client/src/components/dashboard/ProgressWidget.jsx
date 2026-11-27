@@ -12,25 +12,25 @@ export default function ProgressWidget() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [analyticsRes, goalsRes] = await Promise.all([
+                    progressAPI.getAnalytics(),
+                    progressAPI.getGoals('active')
+                ]);
+                setData({
+                    analytics: analyticsRes.data.data,
+                    goals: (goalsRes.data.data || []).slice(0, 3)
+                });
+            } catch (error) {
+                console.error('Failed to fetch progress data:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
         fetchData();
     }, [refreshTriggers.skills, refreshTriggers.goals]);
-
-    const fetchData = async () => {
-        try {
-            const [analyticsRes, goalsRes] = await Promise.all([
-                progressAPI.getAnalytics(),
-                progressAPI.getGoals('active')
-            ]);
-            setData({
-                analytics: analyticsRes.data.data,
-                goals: goalsRes.data.data.slice(0, 3) // Top 3 goals
-            });
-        } catch (error) {
-            console.error('Failed to fetch progress data:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     if (loading) {
         return (
@@ -40,8 +40,8 @@ export default function ProgressWidget() {
                 </CardHeader>
                 <CardContent>
                     <div className="animate-pulse space-y-3">
-                        <div className="h-16 bg-gray-300 dark:bg-gray-700 rounded"></div>
-                        <div className="h-16 bg-gray-300 dark:bg-gray-700 rounded"></div>
+                        <div className="h-14 bg-[var(--color-bg-tertiary)] rounded-lg" />
+                        <div className="h-14 bg-[var(--color-bg-tertiary)] rounded-lg" />
                     </div>
                 </CardContent>
             </Card>
@@ -49,45 +49,47 @@ export default function ProgressWidget() {
     }
 
     return (
-        <Card>
+        <Card className="h-full flex flex-col">
             <CardHeader>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                     <CardTitle>Progress Overview</CardTitle>
                     <Link to="/progress">
                         <Button variant="secondary" size="sm">View All</Button>
                     </Link>
                 </div>
             </CardHeader>
-            <CardContent>
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="p-3 bg-[var(--color-bg-tertiary)] rounded-lg">
-                        <div className="flex items-center gap-2 mb-1">
-                            <TrendingUp className="w-4 h-4 text-[var(--color-accent)]" />
-                            <span className="body-small text-[var(--color-text-tertiary)]">Total Skills</span>
+            <CardContent className="flex-1 flex flex-col">
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div className="p-3 bg-[var(--color-bg-primary)] border border-[var(--color-border-secondary)] rounded-xl">
+                        <div className="flex items-center gap-1.5 mb-1">
+                            <TrendingUp className="w-4 h-4 text-[var(--color-primary)]" />
+                            <span className="text-xs text-[var(--color-text-tertiary)] font-medium">Total Skills</span>
                         </div>
                         <p className="heading-3">{data?.analytics?.totalSkills || 0}</p>
                     </div>
-                    <div className="p-3 bg-[var(--color-bg-tertiary)] rounded-lg">
-                        <div className="flex items-center gap-2 mb-1">
-                            <Target className="w-4 h-4 text-blue-500" />
-                            <span className="body-small text-[var(--color-text-tertiary)]">Active Goals</span>
+                    <div className="p-3 bg-[var(--color-bg-primary)] border border-[var(--color-border-secondary)] rounded-xl">
+                        <div className="flex items-center gap-1.5 mb-1">
+                            <Target className="w-4 h-4 text-[var(--color-secondary)]" />
+                            <span className="text-xs text-[var(--color-text-tertiary)] font-medium">Active Goals</span>
                         </div>
                         <p className="heading-3">{data?.analytics?.activeGoals || 0}</p>
                     </div>
                 </div>
 
                 {data?.goals?.length > 0 ? (
-                    <div className="space-y-2">
-                        <p className="body-small font-medium mb-2">Active Goals</p>
-                        {data.goals.map(goal => (
-                            <div key={goal._id} className="p-2 bg-[var(--color-bg-tertiary)] rounded">
-                                <div className="flex items-center justify-between mb-1">
-                                    <span className="body-small">{goal.title}</span>
-                                    <span className="body-small text-[var(--color-accent)]">{goal.progress}%</span>
+                    <div className="space-y-2.5">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-tertiary)]">
+                            Active Goals
+                        </p>
+                        {data.goals.map((goal) => (
+                            <div key={goal._id} className="p-3 bg-[var(--color-bg-primary)] border border-[var(--color-border-secondary)] rounded-xl">
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <span className="text-sm font-medium text-[var(--color-text-primary)] truncate">{goal.title}</span>
+                                    <span className="text-xs font-semibold text-[var(--color-primary-dark)] shrink-0">{goal.progress}%</span>
                                 </div>
-                                <div className="w-full h-1 bg-[var(--color-bg-primary)] rounded-full overflow-hidden">
+                                <div className="w-full h-1.5 bg-[var(--color-bg-tertiary)] rounded-full overflow-hidden">
                                     <div
-                                        className="h-full bg-[var(--color-accent)] rounded-full transition-all"
+                                        className="h-full bg-[var(--color-primary)] rounded-full transition-all"
                                         style={{ width: `${goal.progress}%` }}
                                     />
                                 </div>
@@ -95,7 +97,9 @@ export default function ProgressWidget() {
                         ))}
                     </div>
                 ) : (
-                    <p className="text-center text-[var(--color-text-tertiary)] py-4 body-small">No active goals</p>
+                    <p className="text-center text-[var(--color-text-tertiary)] py-5 text-sm">
+                        No active goals yet.
+                    </p>
                 )}
             </CardContent>
         </Card>

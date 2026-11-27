@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useAuth } from './context/AuthContext';
 import { RefreshProvider } from './context/RefreshContext';
@@ -15,14 +16,22 @@ import AIChat from './pages/AIChat';
 import Progress from './pages/Progress';
 import Applications from './pages/Applications';
 
+function ScrollToTop() {
+    const { pathname } = useLocation();
+    useEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }, [pathname]);
+    return null;
+}
+
 // Protected Route wrapper
 function ProtectedRoute({ children }) {
     const { isAuthenticated, loading } = useAuth();
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="loader w-12 h-12"></div>
+            <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg-primary)]">
+                <div className="loader w-10 h-10" />
             </div>
         );
     }
@@ -36,8 +45,8 @@ function PublicRoute({ children }) {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="loader w-12 h-12"></div>
+            <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg-primary)]">
+                <div className="loader w-10 h-10" />
             </div>
         );
     }
@@ -49,6 +58,7 @@ export default function App() {
     return (
         <ErrorBoundary>
             <RefreshProvider>
+                <ScrollToTop />
                 <Routes>
                     {/* Public Routes */}
                     <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
@@ -68,7 +78,18 @@ export default function App() {
                     {/* Fallback */}
                     <Route path="*" element={<Navigate to="/" />} />
                 </Routes>
-                <Toaster position="top-right" />
+                <Toaster
+                    position="bottom-right"
+                    toastOptions={{
+                        duration: 3500,
+                        style: {
+                            background: '#1F1E1C',
+                            color: '#FAF8F4',
+                            borderRadius: '10px',
+                            fontSize: '13px',
+                        },
+                    }}
+                />
             </RefreshProvider>
         </ErrorBoundary>
     );

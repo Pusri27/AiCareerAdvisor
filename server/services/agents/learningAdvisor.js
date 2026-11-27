@@ -9,53 +9,39 @@ class LearningAdvisorAgent {
 
     async recommend(profile, skillGaps = []) {
         try {
-            const prompt = `Based on this career profile, create a personalized learning path with REAL course recommendations:
+            const gapText = skillGaps?.length
+                ? `- Priority Skill Gaps: ${skillGaps.map((g) => (typeof g === 'string' ? g : g.skill)).join(', ')}`
+                : '';
+
+            const prompt = `Create a personalized learning path with 5 real, reputable course recommendations based on this career profile:
 
 Profile:
-- Current Role: ${profile.currentRole || 'Not specified'}
-- Target Role: ${profile.targetRole || 'Not specified'}
-- Skills: ${profile.skills?.map(s => `${s.name} (${s.level}%)`).join(', ') || 'None'}
+- Current Role: ${profile.currentRole || 'Software Engineer'}
+- Target Role: ${profile.targetRole || 'Senior Software Engineer'}
+- Skills: ${profile.skills?.map((s) => `${s.name} (${s.level}%)`).join(', ') || 'General engineering'}
 - Experience: ${profile.yearsOfExperience || 0} years
+${gapText}
 
-CRITICAL: Provide COMPLETE, WORKING URLs. Here are EXACT examples:
+Use real, complete HTTPS URLs from reputable platforms (Coursera, Udemy, freeCodeCamp, Frontend Masters, MIT OCW, AWS Skill Builder, or official documentation).
 
-GOOD URL Examples:
-- "https://www.udemy.com/course/react-the-complete-guide/"
-- "https://www.coursera.org/learn/machine-learning"
-- "https://www.youtube.com/watch?v=Ke90Tje7VS0"
-- "https://www.freecodecamp.org/learn/responsive-web-design/"
-- "https://www.codecademy.com/learn/learn-python-3"
-
-BAD URL Examples (DO NOT USE):
-- "udemy.com/course/[course-name]" ❌
-- "search on platform" ❌
-- "https://platform.com/course-name" ❌
-
-For each course, use REAL course names and COMPLETE URLs from these platforms:
-1. Udemy - Find actual course URLs like: https://www.udemy.com/course/the-complete-web-development-bootcamp/
-2. Coursera - Use real course slugs: https://www.coursera.org/learn/python
-3. YouTube - Link to actual playlists or videos: https://www.youtube.com/watch?v=PkZNo7MFNFg
-4. FreeCodeCamp - Use their curriculum: https://www.freecodecamp.org/learn/
-5. Codecademy - Real course paths: https://www.codecademy.com/learn/learn-javascript
-
-Generate a JSON response with this EXACT structure:
+Respond ONLY with valid JSON matching this exact structure:
 {
-    "recommendedCourses": [
-        {
-            "title": "The Complete Web Development Bootcamp",
-            "platform": "Udemy",
-            "url": "https://www.udemy.com/course/the-complete-web-development-bootcamp/",
-            "duration": "65 hours",
-            "level": "Beginner",
-            "description": "Learn HTML, CSS, JavaScript, Node, React, MongoDB and more"
-        }
-    ],
-    "learningPriorities": ["Master JavaScript fundamentals", "Build real projects", "Learn modern frameworks"],
-    "estimatedTimeframe": "3-6 months with consistent practice"
-}
+  "recommendedCourses": [
+    {
+      "title": "Course Name",
+      "platform": "Coursera",
+      "url": "https://www.coursera.org/learn/example",
+      "duration": "24 hours",
+      "level": "Intermediate",
+      "description": "Concise 1-sentence outcome."
+    }
+  ],
+  "learningPriorities": ["Priority 1", "Priority 2", "Priority 3", "Priority 4"],
+  "estimatedTimeframe": "8-12 weeks at 6 hrs/week",
+  "dailyHabits": ["Habit 1", "Habit 2", "Habit 3", "Habit 4"]
+}`;
 
-Provide 5-8 courses with COMPLETE, WORKING URLs. Double-check each URL is valid!`;
-            const result = await openrouterService.generateJSON(prompt, PROMPTS.LEARNING_ADVISOR.system, true); // Use GPT-3.5 for reliable JSON
+            const result = await openrouterService.generateJSON(prompt, PROMPTS.LEARNING_ADVISOR.system);
             return {
                 success: true,
                 agent: this.name,

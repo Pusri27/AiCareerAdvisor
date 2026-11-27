@@ -104,7 +104,8 @@ router.post('/match-jobs', protect, async (req, res) => {
         const jobs = await jobSearchService.searchJobs({
             query,
             location: profile.preferredLocation,
-            remoteOnly: profile.preferredWorkStyle === 'remote'
+            remoteOnly: profile.preferredWorkStyle === 'remote',
+            limit: 6
         });
 
         // Get AI matching analysis
@@ -143,7 +144,8 @@ router.post('/job-recommendations', protect, async (req, res) => {
         const jobs = await jobSearchService.searchJobs({
             query,
             location: profile.preferredLocation,
-            remoteOnly: profile.preferredWorkStyle === 'remote'
+            remoteOnly: profile.preferredWorkStyle === 'remote',
+            limit: 6
         });
 
         const result = await orchestrator.runJobMatching(profile, jobs);

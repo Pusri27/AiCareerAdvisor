@@ -1,87 +1,73 @@
 import { Link } from 'react-router-dom';
-import { Target } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Footer() {
+    const { user } = useAuth();
+
     return (
-        <footer className="py-16 px-4" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
-            <div className="max-w-7xl mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
-                    {/* About */}
+        <footer className="border-t border-[var(--color-border-primary)] bg-[var(--color-bg-secondary)] py-12 px-4">
+            <div className="container-max">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-8 border-b border-[var(--color-border-secondary)]">
                     <div>
-                        <div className="flex items-center gap-2 mb-4">
-                            <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-                                style={{ backgroundColor: 'var(--color-primary)' }}>
-                                <Target className="w-5 h-5 text-white" />
+                        <Link to={user ? '/dashboard' : '/'} className="inline-flex items-center gap-2.5 mb-3">
+                            <div
+                                className="w-8 h-8 rounded-lg flex items-center justify-center"
+                                style={{ backgroundColor: 'var(--color-primary)' }}
+                            >
+                                <Compass className="w-4 h-4 text-white" />
                             </div>
-                            <span className="heading-5">CareerAI</span>
-                        </div>
-                        <p className="body max-w-sm">
-                            AI-powered career guidance platform helping professionals achieve their career goals through personalized insights.
+                            <span className="font-serif text-lg font-semibold text-[var(--color-text-primary)]">
+                                CareerAI
+                            </span>
+                        </Link>
+                        <p className="body-small max-w-xs">
+                            Structured career diagnostics, role roadmaps, skill progression tracking, and pipeline management for ambitious professionals.
                         </p>
                     </div>
 
-                    {/* Quick Links */}
                     <div>
-                        <h3 className="heading-5 mb-4">
-                            Quick Links
-                        </h3>
-                        <ul className="space-y-3">
-                            <li>
-                                <Link
-                                    to="/dashboard"
-                                    className="body hover:text-[var(--color-primary)] transition-colors"
-                                >
-                                    Dashboard
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to="/progress"
-                                    className="body hover:text-[var(--color-primary)] transition-colors"
-                                >
-                                    Progress
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to="/learning"
-                                    className="body hover:text-[var(--color-primary)] transition-colors"
-                                >
-                                    Learning Path
-                                </Link>
-                            </li>
+                        <h3 className="caption mb-3 text-[var(--color-text-primary)]">Platform</h3>
+                        <ul className="space-y-2.5 text-sm">
+                            {user ? (
+                                <>
+                                    <li><Link to="/dashboard" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Career Overview</Link></li>
+                                    <li><Link to="/assessment" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Skill Diagnostics</Link></li>
+                                    <li><Link to="/roadmap" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Role Roadmap</Link></li>
+                                    <li><Link to="/applications" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Application Tracker</Link></li>
+                                </>
+                            ) : (
+                                <>
+                                    <li><a href="#features" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Features</a></li>
+                                    <li><a href="#workflow" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">How It Works</a></li>
+                                    <li><a href="#capabilities" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Capabilities</a></li>
+                                </>
+                            )}
                         </ul>
                     </div>
 
-                    {/* Connect */}
                     <div>
-                        <h3 className="heading-5 mb-4">
-                            Connect
-                        </h3>
-                        <p className="body mb-4">
-                            Built with AI to empower your career journey
-                        </p>
-                        <div className="flex gap-4">
-                            <a
-                                href="https://github.com/Pusri27/ai-career-advisor"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-10 h-10 rounded-lg flex items-center justify-center border border-[var(--color-border-primary)] hover:border-[var(--color-primary)] transition-colors"
-                                style={{ color: 'var(--color-text-secondary)' }}
-                            >
-                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                                </svg>
-                            </a>
-                        </div>
+                        <h3 className="caption mb-3 text-[var(--color-text-primary)]">Account</h3>
+                        <ul className="space-y-2.5 text-sm">
+                            {user ? (
+                                <>
+                                    <li><Link to="/jobs" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Job Matches</Link></li>
+                                    <li><Link to="/learning" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Learning Plan</Link></li>
+                                    <li><Link to="/chat" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Career Advisor</Link></li>
+                                </>
+                            ) : (
+                                <>
+                                    <li><Link to="/register" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Create Free Account</Link></li>
+                                    <li><Link to="/login" className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]">Sign In</Link></li>
+                                </>
+                            )}
+                        </ul>
                     </div>
                 </div>
 
-                {/* Bottom Bar */}
-                <div className="pt-8 border-t" style={{ borderColor: 'var(--color-border-primary)' }}>
-                    <p className="text-center body-small" style={{ color: 'var(--color-text-tertiary)' }}>
-                        © {new Date().getFullYear()} CareerAI. Built with AI for professionals.
-                    </p>
+                <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--color-text-tertiary)]">
+                    <p>© {new Date().getFullYear()} CareerAI Inc. All rights reserved.</p>
+                    <p>career.pusriananda.site</p>
                 </div>
             </div>
         </footer>

@@ -221,7 +221,12 @@ router.put('/goals/:id', protect, async (req, res) => {
             });
         }
 
-        Object.assign(goal, req.body);
+        const allowedFields = ['title', 'targetSkill', 'targetLevel', 'currentLevel', 'deadline', 'status', 'milestones'];
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                goal[field] = req.body[field];
+            }
+        }
         await goal.save();
 
         res.json({

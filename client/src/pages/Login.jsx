@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Mail, Lock, ArrowRight, AlertCircle, Target } from 'lucide-react';
+import { Mail, Lock, ArrowRight, AlertCircle, Compass, Eye, EyeOff, Play } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 
 export default function Login() {
     const [formData, setFormData] = useState({ email: '', password: '' });
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const { login } = useAuth();
+    const [demoLoading, setDemoLoading] = useState(false);
+    const { login, loginDemo } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -19,95 +20,88 @@ export default function Login() {
         setLoading(true);
 
         try {
-            console.log('Attempting login...');
-            const result = await login(formData.email, formData.password);
-            console.log('Login successful:', result);
+            await login(formData.email, formData.password);
             navigate('/dashboard');
         } catch (err) {
-            console.error('Login error:', err);
-            setError(err.response?.data?.message || err.message || 'Login failed. Please try again.');
+            setError(err.response?.data?.message || err.message || 'Invalid email or password. Please try again.');
         } finally {
             setLoading(false);
         }
     };
 
+    const handleDemo = async () => {
+        setError('');
+        setDemoLoading(true);
+        try {
+            await loginDemo();
+            navigate('/dashboard');
+        } catch (err) {
+            setError('Unable to start demo workspace right now. Please try signing in.');
+        } finally {
+            setDemoLoading(false);
+        }
+    };
+
     return (
         <div className="min-h-screen flex bg-[var(--color-bg-primary)]">
-            {/* Left Side - Branding */}
-            <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden"
-                style={{ backgroundColor: 'var(--color-primary)' }}>
-                <div className="absolute inset-0 opacity-10">
-                    <div className="absolute top-20 left-20 w-96 h-96 rounded-full"
-                        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', filter: 'blur(60px)' }}>
-                    </div>
-                    <div className="absolute bottom-20 right-20 w-80 h-80 rounded-full"
-                        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', filter: 'blur(60px)' }}>
-                    </div>
-                </div>
-
-                <div className="relative z-10 flex flex-col justify-center px-16 text-white">
-                    <Link to="/" className="flex items-center gap-3 mb-12">
-                        <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                            <Target className="w-7 h-7 text-white" />
+            {/* Left Side - Editorial Brand Panel */}
+            <div
+                className="hidden lg:flex lg:w-1/2 relative overflow-hidden"
+                style={{ backgroundColor: 'var(--color-primary)' }}
+            >
+                <div className="relative z-10 flex flex-col justify-center px-16 text-white max-w-xl">
+                    <Link to="/" className="inline-flex items-center gap-3 mb-12">
+                        <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+                            <Compass className="w-6 h-6 text-white" />
                         </div>
-                        <span className="heading-3 text-white">CareerAI</span>
+                        <span className="font-serif text-2xl font-semibold text-white">CareerAI</span>
                     </Link>
 
-                    <h1 className="heading-1 mb-6 text-white">
-                        Welcome Back
+                    <h1 className="heading-1 mb-5 text-white">
+                        Welcome back.
                     </h1>
-                    <p className="body-large text-white/90 max-w-md">
-                        Continue your journey to career success. Sign in to access your personalized career insights and recommendations.
+                    <p className="body-large text-white/90">
+                        Pick up right where you left off — review your readiness score, skill milestones, and active interview pipeline.
                     </p>
                 </div>
             </div>
 
             {/* Right Side - Form */}
-            <div className="flex-1 flex items-center justify-center p-8">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="w-full max-w-md"
-                >
+            <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+                <div className="w-full max-w-md">
                     {/* Mobile Logo */}
-                    <Link to="/" className="flex lg:hidden items-center gap-3 mb-8 justify-center">
-                        <div className="w-10 h-10 rounded-lg flex items-center justify-center"
-                            style={{ backgroundColor: 'var(--color-primary)' }}>
-                            <Target className="w-6 h-6 text-white" />
+                    <Link to="/" className="flex lg:hidden items-center gap-2.5 mb-8 justify-center">
+                        <div
+                            className="w-9 h-9 rounded-lg flex items-center justify-center"
+                            style={{ backgroundColor: 'var(--color-primary)' }}
+                        >
+                            <Compass className="w-5 h-5 text-white" />
                         </div>
-                        <span className="heading-4 text-gradient">CareerAI</span>
+                        <span className="font-serif text-xl font-semibold text-[var(--color-text-primary)]">CareerAI</span>
                     </Link>
 
-                    <div className="mb-8">
-                        <h2 className="heading-2 mb-3">Sign In</h2>
+                    <div className="mb-7">
+                        <h2 className="heading-2 mb-2">Sign in</h2>
                         <p className="body">
-                            Enter your credentials to access your account
+                            Enter your account credentials or explore the live demo workspace.
                         </p>
                     </div>
 
                     {error && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            className="flex items-start gap-3 p-4 mb-6 rounded-lg"
-                            style={{
-                                backgroundColor: 'var(--color-error-light)',
-                                border: '1px solid var(--color-error)'
-                            }}
+                        <div
+                            role="alert"
+                            className="flex items-start gap-3 p-3.5 mb-5 rounded-xl bg-[var(--color-error-light)] border border-[var(--color-error)]/35"
                         >
-                            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5"
-                                style={{ color: 'var(--color-error)' }} />
-                            <p className="body-small" style={{ color: 'var(--color-error)' }}>
-                                {error}
-                            </p>
-                        </motion.div>
+                            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-[var(--color-error)]" />
+                            <p className="body-small text-[var(--color-error)] font-medium">{error}</p>
+                        </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                    <form onSubmit={handleSubmit} className="space-y-4">
                         <Input
-                            label="Email Address"
+                            label="Email address"
                             type="email"
-                            placeholder="name@example.com"
+                            placeholder="you@company.com"
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             required
@@ -115,18 +109,29 @@ export default function Login() {
                             icon={Mail}
                         />
 
-                        <Input
-                            label="Password"
-                            type="password"
-                            placeholder="Enter your password"
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                            required
-                            autoComplete="current-password"
-                            icon={Lock}
-                        />
+                        <div className="relative">
+                            <Input
+                                label="Password"
+                                type={showPassword ? 'text' : 'password'}
+                                placeholder="Enter your password"
+                                value={formData.password}
+                                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                required
+                                autoComplete="current-password"
+                                icon={Lock}
+                                className="pr-11"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                className="absolute right-3 top-[38px] p-1 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)]"
+                            >
+                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                        </div>
 
-                        <div className="pt-2">
+                        <div className="pt-2 space-y-3">
                             <Button
                                 type="submit"
                                 className="w-full"
@@ -137,26 +142,28 @@ export default function Login() {
                             >
                                 Sign In
                             </Button>
+
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                className="w-full"
+                                loading={demoLoading}
+                                size="lg"
+                                icon={Play}
+                                onClick={handleDemo}
+                            >
+                                Try Live Demo Workspace
+                            </Button>
                         </div>
                     </form>
 
-                    <div className="mt-8">
-                        <p className="body text-center">
-                            Don't have an account?{' '}
-                            <Link to="/register" className="font-semibold"
-                                style={{ color: 'var(--color-primary)' }}>
-                                Create account
-                            </Link>
-                        </p>
-                    </div>
-
-                    <p className="text-center body-small mt-6" style={{ color: 'var(--color-text-tertiary)' }}>
-                        By continuing, you agree to our{' '}
-                        <a href="#" className="underline hover:no-underline">Terms of Service</a>
-                        {' '}and{' '}
-                        <a href="#" className="underline hover:no-underline">Privacy Policy</a>.
+                    <p className="body text-center mt-7">
+                        New to CareerAI?{' '}
+                        <Link to="/register" className="font-semibold text-[var(--color-primary)] hover:underline">
+                            Create an account
+                        </Link>
                     </p>
-                </motion.div>
+                </div>
             </div>
         </div>
     );

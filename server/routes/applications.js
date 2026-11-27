@@ -103,7 +103,12 @@ router.put('/:id', protect, async (req, res) => {
             });
         }
 
-        Object.assign(application, req.body);
+        const allowedFields = ['jobTitle', 'company', 'location', 'status', 'appliedDate', 'notes', 'jobUrl', 'salary'];
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                application[field] = req.body[field];
+            }
+        }
         await application.save();
 
         res.json({
