@@ -292,27 +292,30 @@ export default function Landing() {
                             <h2 className="heading-2 mb-4 !text-white">
                                 Turn weekly learning into measurable career momentum
                             </h2>
-                            <p className="body-large mb-8 !text-white/90">
+                            <p className="text-base md:text-lg leading-relaxed mb-8 text-white/90">
                                 Whether you are stepping into a senior engineering track, shifting domains, or organizing an active job search, CareerAI keeps your preparation structured and accountable.
                             </p>
                             <div className="flex flex-wrap gap-3">
-                                <Link to="/register">
-                                    <Button
-                                        size="lg"
-                                        className="!bg-white !text-[#2E5246] hover:!bg-[#FAF8F4] shadow-md"
-                                    >
-                                        Create Free Account
-                                    </Button>
-                                </Link>
-                                <Button
-                                    size="lg"
-                                    variant="outline"
-                                    loading={demoLoading}
-                                    onClick={handleTryDemo}
-                                    className="!bg-transparent !text-white !border-white/75 hover:!bg-white/15 hover:!border-white"
+                                <Link
+                                    to="/register"
+                                    className="btn btn-large shadow-md"
+                                    style={{ backgroundColor: '#FFFFFF', color: '#2E5246' }}
                                 >
-                                    Explore Live Demo
-                                </Button>
+                                    Create Free Account
+                                </Link>
+                                <button
+                                    type="button"
+                                    disabled={demoLoading}
+                                    onClick={handleTryDemo}
+                                    className="btn btn-large hover:bg-white/15"
+                                    style={{
+                                        backgroundColor: 'transparent',
+                                        color: '#FFFFFF',
+                                        border: '1.5px solid rgba(255, 255, 255, 0.78)'
+                                    }}
+                                >
+                                    {demoLoading ? 'Loading...' : 'Explore Live Demo'}
+                                </button>
                             </div>
                         </div>
 

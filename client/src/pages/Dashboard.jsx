@@ -289,28 +289,28 @@ export default function Dashboard() {
                                 </div>
                             </div>
 
-                            <Card className="bg-[var(--color-secondary)] border-none text-white">
-                                <CardContent className="py-5 text-center">
-                                    <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mx-auto mb-3.5">
-                                        <MessageSquare className="w-5 h-5 text-white" />
-                                    </div>
-                                    <h3 className="heading-4 !text-white mb-1.5">
-                                        Career Advisor Chat
-                                    </h3>
-                                    <p className="text-sm text-white/85 mb-5">
-                                        Ask tailored questions about interviews, promotions, or skill transitions.
-                                    </p>
-                                    <Link to="/chat">
-                                        <Button
-                                            className="w-full !bg-white !text-[#2E5246] hover:!bg-[#FAF8F4]"
-                                            icon={ArrowRight}
-                                            iconPosition="right"
-                                        >
-                                            Open Advisor
-                                        </Button>
-                                    </Link>
-                                </CardContent>
-                            </Card>
+                            <div
+                                className="rounded-2xl p-6 text-center text-white shadow-[var(--shadow-sm)]"
+                                style={{ backgroundColor: 'var(--color-secondary)' }}
+                            >
+                                <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mx-auto mb-3.5">
+                                    <MessageSquare className="w-5 h-5 text-white" />
+                                </div>
+                                <h3 className="heading-4 !text-white mb-1.5">
+                                    Career Advisor Chat
+                                </h3>
+                                <p className="text-sm text-white/90 mb-5">
+                                    Ask tailored questions about interviews, promotions, or skill transitions.
+                                </p>
+                                <Link
+                                    to="/chat"
+                                    className="btn w-full"
+                                    style={{ backgroundColor: '#FFFFFF', color: '#2E5246' }}
+                                >
+                                    <span>Open Advisor</span>
+                                    <ArrowRight className="w-4 h-4" />
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
