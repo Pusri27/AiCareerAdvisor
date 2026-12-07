@@ -1,8 +1,32 @@
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Tooltip } from 'recharts';
 
+function CustomRadarTick({ payload, x, y, textAnchor }) {
+    const words = String(payload?.value || '').split(' ');
+    const lines = words.length > 1
+        ? [words[0], words.slice(1).join(' ')]
+        : [payload?.value || ''];
+
+    return (
+        <text
+            x={x}
+            y={y}
+            textAnchor={textAnchor}
+            fill="#4E4C47"
+            fontSize={10}
+            fontWeight={500}
+        >
+            {lines.map((line, i) => (
+                <tspan key={i} x={x} dy={i === 0 ? 3 : 12}>
+                    {line}
+                </tspan>
+            ))}
+        </text>
+    );
+}
+
 export default function SkillChart({ skills = [] }) {
     const chartData = skills.slice(0, 7).map((skill) => ({
-        subject: skill.name.length > 11 ? `${skill.name.slice(0, 10)}…` : skill.name,
+        subject: skill.name,
         fullName: skill.name,
         value: skill.level,
         fullMark: 100
@@ -19,11 +43,11 @@ export default function SkillChart({ skills = [] }) {
     return (
         <div className="w-full h-64">
             <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="58%" margin={{ top: 10, right: 28, bottom: 10, left: 28 }} data={chartData}>
+                <RadarChart cx="50%" cy="50%" outerRadius="50%" margin={{ top: 14, right: 44, bottom: 14, left: 44 }} data={chartData}>
                     <PolarGrid stroke="#E4DDD2" />
                     <PolarAngleAxis
                         dataKey="subject"
-                        tick={{ fill: '#4E4C47', fontSize: 11, fontWeight: 500 }}
+                        tick={<CustomRadarTick />}
                     />
                     <PolarRadiusAxis
                         angle={30}
