@@ -85,7 +85,7 @@ export default function Navbar() {
 
                     {/* Desktop Authenticated Navigation (Compact single-row, zero overflow) */}
                     {user ? (
-                        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 min-w-0">
+                        <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5 min-w-0 shrink">
                             {flatNavItems.map((item) => {
                                 const isActive = location.pathname === item.path;
                                 const Icon = item.icon;
@@ -93,7 +93,7 @@ export default function Navbar() {
                                     <Link
                                         key={item.path}
                                         to={item.path}
-                                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors ${
+                                        className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                                             isActive
                                                 ? 'bg-[var(--color-primary-lighter)] text-[var(--color-primary-dark)] font-semibold'
                                                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'

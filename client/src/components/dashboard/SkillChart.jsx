@@ -19,7 +19,7 @@ export default function SkillChart({ skills = [] }) {
     return (
         <div className="w-full h-64">
             <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="66%" data={chartData}>
+                <RadarChart cx="50%" cy="50%" outerRadius="58%" margin={{ top: 10, right: 28, bottom: 10, left: 28 }} data={chartData}>
                     <PolarGrid stroke="#E4DDD2" />
                     <PolarAngleAxis
                         dataKey="subject"
