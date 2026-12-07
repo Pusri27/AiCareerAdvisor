@@ -73,7 +73,7 @@ class JobSearchService {
                     .sort((a, b) => b.score - a.score)
                     .map((item) => item.job);
 
-                jobs = scored.length > 0 ? scored : jobs;
+                jobs = scored;
             }
 
             return jobs.slice(0, limit).map((job) => this.transformJob(job));

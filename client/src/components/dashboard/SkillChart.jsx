@@ -52,7 +52,7 @@ export default function SkillChart({ skills = [] }) {
                     <PolarRadiusAxis
                         angle={30}
                         domain={[0, 100]}
-                        tick={{ fill: '#6F6B64', fontSize: 10 }}
+                        tick={false}
                         axisLine={false}
                     />
                     <Tooltip

@@ -165,7 +165,8 @@ export default function Applications() {
                     )}
 
                     {/* Kanban Board */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                    <div className="overflow-x-auto pb-2 -mx-1 px-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 lg:min-w-[1180px] gap-3.5">
                         {STATUS_COLUMNS.map((column) => {
                             const items = groupedApplications[column.id] || [];
                             return (
@@ -176,7 +177,7 @@ export default function Applications() {
                                                 className="w-2.5 h-2.5 rounded-full shrink-0"
                                                 style={{ backgroundColor: column.dotColor }}
                                             />
-                                            <CardTitle className="text-sm truncate">{column.title}</CardTitle>
+                                            <CardTitle className="text-sm whitespace-nowrap">{column.title}</CardTitle>
                                             <span className="ml-auto badge badge-secondary shrink-0">
                                                 {items.length}
                                             </span>
@@ -245,6 +246,7 @@ export default function Applications() {
                                 </Card>
                             );
                         })}
+                    </div>
                     </div>
                 </div>
             </main>

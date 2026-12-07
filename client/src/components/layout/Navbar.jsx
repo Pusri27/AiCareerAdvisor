@@ -123,7 +123,11 @@ export default function Navbar() {
                     <div className="flex items-center gap-2 shrink-0">
                         {user ? (
                             <>
-                                <div className="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)]">
+                                <Link
+                                    to="/assessment"
+                                    title="Edit Career Profile & Skills"
+                                    className="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] transition-colors"
+                                >
                                     <div
                                         className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0"
                                         style={{ backgroundColor: 'var(--color-secondary)' }}
@@ -133,7 +137,7 @@ export default function Navbar() {
                                     <span className="text-xs font-medium text-[var(--color-text-primary)] max-w-[90px] truncate">
                                         {firstName}
                                     </span>
-                                </div>
+                                </Link>
                                 <button
                                     type="button"
                                     onClick={handleLogout}

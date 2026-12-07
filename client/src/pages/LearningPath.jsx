@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     GraduationCap,
     BookOpen,
@@ -11,6 +11,7 @@ import {
     RefreshCw
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
 import { useAgent } from '../hooks/useAgent';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
@@ -18,10 +19,28 @@ import Card, { CardHeader, CardTitle, CardDescription, CardContent } from '../co
 import Button from '../components/ui/Button';
 
 export default function LearningPath() {
+    const { user } = useAuth();
     const { getLearningPath } = useAgent();
-    const [learningData, setLearningData] = useState(null);
+    const storageKey = `careerai_learning_${user?._id || user?.id || 'guest'}`;
+    const [learningData, setLearningData] = useState(() => {
+        try {
+            const saved = localStorage.getItem(storageKey);
+            return saved ? JSON.parse(saved) : null;
+        } catch {
+            return null;
+        }
+    });
     const [error, setError] = useState('');
     const [generating, setGenerating] = useState(false);
+
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem(storageKey);
+            if (saved) setLearningData(JSON.parse(saved));
+        } catch {
+            // ignore
+        }
+    }, [storageKey]);
 
     const handleGenerate = async () => {
         setGenerating(true);
@@ -30,6 +49,11 @@ export default function LearningPath() {
             const result = await getLearningPath();
             if (result?.success && result?.data) {
                 setLearningData(result.data);
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(result.data));
+                } catch {
+                    // ignore
+                }
                 toast.success('Learning plan generated');
             } else {
                 const msg = result?.error || 'Could not build learning plan right now. Please try again.';
@@ -158,11 +182,10 @@ export default function LearningPath() {
                                                             href={course.url.startsWith('http') ? course.url : `https://${course.url}`}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="shrink-0"
+                                                            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] border border-[var(--color-border-primary)] transition-colors"
                                                         >
-                                                            <Button variant="secondary" size="sm" icon={ExternalLink} iconPosition="right">
-                                                                Open Course
-                                                            </Button>
+                                                            <span>Open Course</span>
+                                                            <ExternalLink className="w-3.5 h-3.5" />
                                                         </a>
                                                     )}
                                                 </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Compass, Target, Sparkles, CheckCircle, Clock, AlertCircle, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -9,11 +9,51 @@ import Card, { CardHeader, CardTitle, CardContent } from '../components/ui/Card'
 import Button from '../components/ui/Button';
 
 export default function CareerRoadmap() {
-    const { profile } = useAuth();
+    const { user, profile } = useAuth();
     const { getCareerAdvice } = useAgent();
-    const [roadmap, setRoadmap] = useState(null);
+    const storageKey = `careerai_roadmap_${user?._id || user?.id || 'guest'}`;
+    const checksKey = `careerai_roadmap_checks_${user?._id || user?.id || 'guest'}`;
+    const [roadmap, setRoadmap] = useState(() => {
+        try {
+            const saved = localStorage.getItem(storageKey);
+            return saved ? JSON.parse(saved) : null;
+        } catch {
+            return null;
+        }
+    });
+    const [completedSteps, setCompletedSteps] = useState(() => {
+        try {
+            const saved = localStorage.getItem(checksKey);
+            return saved ? JSON.parse(saved) : {};
+        } catch {
+            return {};
+        }
+    });
     const [error, setError] = useState('');
     const [generating, setGenerating] = useState(false);
+
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem(storageKey);
+            if (saved) setRoadmap(JSON.parse(saved));
+            const savedChecks = localStorage.getItem(checksKey);
+            if (savedChecks) setCompletedSteps(JSON.parse(savedChecks));
+        } catch {
+            // ignore storage errors
+        }
+    }, [storageKey, checksKey]);
+
+    const toggleMilestone = (key) => {
+        setCompletedSteps((prev) => {
+            const next = { ...prev, [key]: !prev[key] };
+            try {
+                localStorage.setItem(checksKey, JSON.stringify(next));
+            } catch {
+                // ignore storage errors
+            }
+            return next;
+        });
+    };
 
     const handleGenerate = async () => {
         setGenerating(true);
@@ -22,6 +62,13 @@ export default function CareerRoadmap() {
             const result = await getCareerAdvice();
             if (result?.success && result?.data) {
                 setRoadmap(result.data);
+                setCompletedSteps({});
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(result.data));
+                    localStorage.removeItem(checksKey);
+                } catch {
+                    // ignore storage errors
+                }
                 toast.success('Career roadmap generated');
             } else {
                 const msg = result?.error || 'Could not generate roadmap right now. Please try again.';
@@ -103,13 +150,25 @@ export default function CareerRoadmap() {
                                     <div className="p-6 grid md:grid-cols-2 gap-8 bg-[var(--color-bg-primary)]/45">
                                         <div>
                                             <h4 className="heading-4 mb-4">Key Milestones</h4>
-                                            <ol className="relative pl-4 border-l-2 border-[var(--color-border-primary)] space-y-4">
-                                                {path.steps?.map((step, j) => (
-                                                    <li key={j} className="relative pl-5">
-                                                        <span className="absolute top-1.5 -left-[22px] w-3 h-3 rounded-full bg-[var(--color-primary)] ring-4 ring-[var(--color-bg-primary)]" />
-                                                        <p className="body-small text-[var(--color-text-primary)]">{step}</p>
-                                                    </li>
-                                                ))}
+                                            <ol className="space-y-3">
+                                                {path.steps?.map((step, j) => {
+                                                    const stepKey = `${i}-${j}`;
+                                                    const isDone = Boolean(completedSteps[stepKey]);
+                                                    return (
+                                                        <li key={j} className="flex items-start gap-2.5">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={isDone}
+                                                                onChange={() => toggleMilestone(stepKey)}
+                                                                aria-label={`Mark milestone complete: ${step}`}
+                                                                className="mt-1 w-4 h-4 rounded accent-[var(--color-primary)] cursor-pointer shrink-0"
+                                                            />
+                                                            <p className={`body-small cursor-pointer ${isDone ? 'line-through text-[var(--color-text-tertiary)]' : 'text-[var(--color-text-primary)]'}`} onClick={() => toggleMilestone(stepKey)}>
+                                                                {step}
+                                                            </p>
+                                                        </li>
+                                                    );
+                                                })}
                                             </ol>
                                         </div>
 
